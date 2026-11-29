@@ -252,16 +252,22 @@ static void send_rhythm(void)
         }
     eng_rhythm(&r);
 }
-/* ------------------------------------------------------------------ MIDI clock in (USB) --- */
-/* Ableton (or any host) sending MIDI clock to Blop: its tempo replaces BPM, and its beats place the rhythm's steps.
- * The 1 kHz tick reads the MIDI in (each clock's time to the ms); the main loop takes the tempo and the beats from it.
- * Start (FA) puts the next clock on beat 1, Continue (FB) and Song Position (F2) where the host is, Stop (FC) lets
- * Blop run on alone at the last tempo, as when the clock goes quiet. */
+/* ------------------------------------------------------------------ MIDI clock in (USB, TRS) --- */
+/* Ableton (or any host, or a clock box on the TRS jack) sending MIDI clock to Blop: its tempo replaces BPM, and its
+ * beats place the rhythm's steps. The 1 kHz tick reads the MIDI in (each clock's time to the ms); the main loop takes
+ * the tempo and the beats from it. Start (FA) puts the next clock on beat 1, Continue (FB) and Song Position (F2)
+ * where the host is, Stop (FC) lets Blop run on alone at the last tempo, as when the clock goes quiet.
+ * One port leads at a time: the first whose clock comes, until it has been quiet 300 ms (two clocks at once would
+ * count double). A clock with no transport at all (a clock box that only ticks) places the beats too, beat 1 on its
+ * first clock, until a Start comes. */
 #define CK_N 49u                                  /* 48 clocks: two beats, for the tempo */
+#define CK_QUIET 300u                             /* ms without a clock: gone */
 static volatile struct {
-    uint32_t t[CK_N], n;                          /* the clocks' times (ms), how many so far */
+    uint32_t t[CK_N], n;                          /* the clocks' times (ms), how many so far (since the last gap) */
     int32_t pos;                                  /* clocks since beat 1 (24 a beat), counted while the host plays */
     uint8_t run;                                  /* the host's transport plays (Start / Continue .. Stop) */
+    uint8_t trans;                                /* the leading port sent a transport message (else: it only ticks) */
+    uint8_t src;                                  /* the leading port (PORT_*) */
     uint32_t beat_ms, beat_seq;                   /* the last beat's time, and a count of beats */
     int32_t beat_pos;
     uint32_t last_ms;
@@ -270,26 +276,39 @@ static float ck_bpm;                              /* the tempo it gives (0: no c
 static uint32_t ck_seen_seq;
 static uint8_t ck_placed;                         /* the engine's steps follow the beats */
 
+static int ck_take(int port, uint32_t now)        /* tick: this port may lead (it does, or nobody's clock runs) */
+{
+    if (port == (int)ck.src) return 1;
+    if (ck.n && now - ck.last_ms < CK_QUIET) return 0;          /* another port's clock leads */
+    ck.src = (uint8_t)port; ck.n = 0; ck.run = 0; ck.trans = 0; ck.pos = -1;
+    return 1;
+}
+
 void app_tick(void)
 {
     uint32_t pkt, now;
     int port;
     while (plat_midi_in(&pkt, &port)) {
         uint32_t st = pkt >> 8 & 0xFFu;
-        if (port != PORT_USB) continue;
+        if (st != 0xF8u && st != 0xFAu && st != 0xFBu && st != 0xFCu && st != 0xF2u) continue;
         now = plat_ms();
+        if (!ck_take(port, now)) continue;
         switch (st) {
         case 0xF8:
+            if (ck.n && now - ck.last_ms >= CK_QUIET) {              /* back after a gap: a new tempo, a new count */
+                ck.n = 0;
+                if (!ck.trans) ck.pos = -1;
+            }
             ck.t[ck.n % CK_N] = now; ck.n++; ck.last_ms = now;
-            if (ck.run) {
+            if (ck.run || !ck.trans) {
                 ck.pos++;
                 if (ck.pos % 24 == 0) { ck.beat_ms = now; ck.beat_pos = ck.pos; ck.beat_seq++; }
             }
             break;
-        case 0xFA: ck.run = 1; ck.pos = -1; break;
-        case 0xFB: ck.run = 1; break;
-        case 0xFC: ck.run = 0; break;
-        case 0xF2: ck.pos = (int32_t)((pkt >> 16 & 0x7Fu) | (pkt >> 24 & 0x7Fu) << 7) * 6 - 1; break;
+        case 0xFA: ck.trans = 1; ck.run = 1; ck.pos = -1; break;
+        case 0xFB: ck.trans = 1; ck.run = 1; break;
+        case 0xFC: ck.trans = 1; ck.run = 0; break;
+        case 0xF2: ck.trans = 1; ck.pos = (int32_t)((pkt >> 16 & 0x7Fu) | (pkt >> 24 & 0x7Fu) << 7) * 6 - 1; break;
         default: break;
         }
     }
@@ -304,18 +323,20 @@ static void clock_follow(uint32_t now)
 {
     uint32_t f, n, t0, t1, seq, bms;
     int32_t bpos;
-    uint8_t run;
+    uint8_t run, src;
     float bpm = 0.0f;
     f = plat_lock();
     n = ck.n; t1 = ck.t[(n + CK_N - 1u) % CK_N]; t0 = ck.t[n % CK_N];
-    seq = ck.beat_seq; bms = ck.beat_ms; bpos = ck.beat_pos; run = ck.run;
+    seq = ck.beat_seq; bms = ck.beat_ms; bpos = ck.beat_pos; run = ck.run || !ck.trans; src = ck.src;
     plat_unlock(f);
-    if (n >= CK_N && now - t1 < 300u && t1 - t0 > 0u) bpm = 120000.0f / (float)(t1 - t0);   /* 48 clocks = 2 beats */
+    if (n >= CK_N && now - t1 < CK_QUIET && t1 - t0 > 0u) bpm = 120000.0f / (float)(t1 - t0);   /* 48 clocks = 2 beats */
     if (bpm > 0.0f && (bpm < 30.0f || bpm > 300.0f)) bpm = 0.0f;
     if (bpm > 0.0f) {
         float b = ck_bpm > 0.0f ? ck_bpm + 0.25f * (bpm - ck_bpm) : bpm;
         b = (float)(int32_t)(b * 10.0f + 0.5f) * 0.1f;               /* to a tenth */
-        if (ck_bpm <= 0.0f) app_say("MIDI SYNC", "TEMPO FROM USB");
+        if (ck_bpm <= 0.0f)
+            app_say("MIDI SYNC", src == PORT_TRS ? "TEMPO FROM MIDI IN" : src == PORT_BLE ? "TEMPO FROM BLUETOOTH"
+                                                                                       : "TEMPO FROM USB");
         if (b != ck_bpm) { ck_bpm = b; send_params(); }
         if (seq != ck_seen_seq) {
             ck_seen_seq = seq;
@@ -1676,6 +1697,8 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "dirty")) *got = set_dirty;
     else if (!strcmp(what, "bpm")) *got = set.bpm;
     else if (!strcmp(what, "syncbpm")) *got = (int)(ck_bpm + 0.5f);
+    else if (!strcmp(what, "syncsrc")) *got = ck_bpm > 0.0f ? (int)ck.src : -1;   /* PORT_*: 0 USB, 2 TRS */
+    else if (!strcmp(what, "syncplaced")) *got = ck_placed;
     else if (!strcmp(what, "side")) *got = set.side;
     else if (!strcmp(what, "page")) *got = set.page;
     else if (!strcmp(what, "drums")) *got = set.drums;
