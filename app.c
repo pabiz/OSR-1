@@ -260,7 +260,7 @@ static void send_rhythm(void)
  * One port leads at a time: the first whose clock comes, until it has been quiet 300 ms (two clocks at once would
  * count double). A clock with no transport at all (a clock box that only ticks) places the beats too, beat 1 on its
  * first clock, until a Start comes. */
-#define CK_N 49u                                  /* 48 clocks: two beats, for the tempo */
+#define CK_N 97u                                  /* the tempo over the last 96 clocks (four beats), 48 at first */
 #define CK_QUIET 300u                             /* ms without a clock: gone */
 static volatile struct {
     uint32_t t[CK_N], n;                          /* the clocks' times (ms), how many so far (since the last gap) */
@@ -273,8 +273,12 @@ static volatile struct {
     uint32_t last_ms;
 } ck;
 static float ck_bpm;                              /* the tempo it gives (0: no clock, BPM leads) */
+static float ck_est;                              /* the measured tempo, smoothed: ck_bpm follows it only when it
+                                                  * moves 0.4 away, so the jitter of the clocks (a ms or two) does
+                                                  * not reset the delay time and the steps several times a second */
 static uint32_t ck_seen_seq;
 static uint8_t ck_placed;                         /* the engine's steps follow the beats */
+static uint32_t ck_changes;                       /* how often the tempo given changed since it came (tests) */
 
 static int ck_take(int port, uint32_t now)        /* tick: this port may lead (it does, or nobody's clock runs) */
 {
@@ -300,12 +304,17 @@ void app_tick(void)
                 if (!ck.trans) ck.pos = -1;
             }
             ck.t[ck.n % CK_N] = now; ck.n++; ck.last_ms = now;
-            if (ck.run || !ck.trans) {
-                ck.pos++;
-                if (ck.pos % 24 == 0) { ck.beat_ms = now; ck.beat_pos = ck.pos; ck.beat_seq++; }
-            }
+            ck.pos++;                                                /* counted even stopped: see Start */
+            if ((ck.run || !ck.trans) && ck.pos % 24 == 0) { ck.beat_ms = now; ck.beat_pos = ck.pos; ck.beat_seq++; }
             break;
-        case 0xFA: ck.trans = 1; ck.run = 1; ck.pos = -1; break;
+        case 0xFA: {    /* Start: the next clock is beat 1 - unless the clock runs on and that is the bar already, give
+                         * or take two clocks (a hub or a looper sending Start again at each bar or loop: it must not
+                         * move the beat a clock at a time, nor reset anything) */
+            int32_t d = ((ck.pos + 1) % 96 + 96) % 96;
+            if (!(ck.n && now - ck.last_ms < CK_QUIET && (d <= 2 || d >= 94))) ck.pos = -1;
+            ck.trans = 1; ck.run = 1;
+            break;
+        }
         case 0xFB: ck.trans = 1; ck.run = 1; break;
         case 0xFC: ck.trans = 1; ck.run = 0; break;
         case 0xF2: ck.trans = 1; ck.pos = (int32_t)((pkt >> 16 & 0x7Fu) | (pkt >> 24 & 0x7Fu) << 7) * 6 - 1; break;
@@ -326,18 +335,24 @@ static void clock_follow(uint32_t now)
     uint8_t run, src;
     float bpm = 0.0f;
     f = plat_lock();
-    n = ck.n; t1 = ck.t[(n + CK_N - 1u) % CK_N]; t0 = ck.t[n % CK_N];
+    n = ck.n; t1 = ck.t[(n + CK_N - 1u) % CK_N]; t0 = ck.t[n < CK_N ? 0u : n % CK_N];   /* fewer than 96: the first */
     seq = ck.beat_seq; bms = ck.beat_ms; bpos = ck.beat_pos; run = ck.run || !ck.trans; src = ck.src;
     plat_unlock(f);
-    if (n >= CK_N && now - t1 < CK_QUIET && t1 - t0 > 0u) bpm = 120000.0f / (float)(t1 - t0);   /* 48 clocks = 2 beats */
+    if (n >= 49u && now - t1 < CK_QUIET && t1 - t0 > 0u)
+        bpm = 2500.0f * (float)((n < CK_N ? n : CK_N) - 1u) / (float)(t1 - t0);   /* 24 clocks a beat */
     if (bpm > 0.0f && (bpm < 30.0f || bpm > 300.0f)) bpm = 0.0f;
     if (bpm > 0.0f) {
-        float b = ck_bpm > 0.0f ? ck_bpm + 0.25f * (bpm - ck_bpm) : bpm;
-        b = (float)(int32_t)(b * 10.0f + 0.5f) * 0.1f;               /* to a tenth */
+        float b, r;
+        ck_est = ck_bpm > 0.0f ? ck_est + 0.1f * (bpm - ck_est) : bpm;
+        b = ck_bpm;
+        if (b <= 0.0f || fm_fabsf(ck_est - b) >= 0.4f) {
+            r = (float)(int32_t)(ck_est + 0.5f);                    /* a host's tempo is mostly a whole number */
+            b = fm_fabsf(ck_est - r) < 0.2f ? r : (float)(int32_t)(ck_est * 10.0f + 0.5f) * 0.1f;
+        }
         if (ck_bpm <= 0.0f)
             app_say("MIDI SYNC", src == PORT_TRS ? "TEMPO FROM MIDI IN" : src == PORT_BLE ? "TEMPO FROM BLUETOOTH"
                                                                                        : "TEMPO FROM USB");
-        if (b != ck_bpm) { ck_bpm = b; send_params(); }
+        if (b != ck_bpm) { ck_changes = ck_bpm > 0.0f ? ck_changes + 1u : 0u; ck_bpm = b; send_params(); }
         if (seq != ck_seen_seq) {
             ck_seen_seq = seq;
             if (run) { eng_sync((int)((bpos / 6) & 15), bms); ck_placed = 1; }
@@ -1699,6 +1714,8 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "syncbpm")) *got = (int)(ck_bpm + 0.5f);
     else if (!strcmp(what, "syncsrc")) *got = ck_bpm > 0.0f ? (int)ck.src : -1;   /* PORT_*: 0 USB, 2 TRS */
     else if (!strcmp(what, "syncplaced")) *got = ck_placed;
+    else if (!strcmp(what, "syncchanges")) *got = (int)ck_changes;
+    else if (!strcmp(what, "syncbar")) *got = (int)(((ck.pos % 96) + 96) % 96);   /* clocks into the bar */
     else if (!strcmp(what, "side")) *got = set.side;
     else if (!strcmp(what, "page")) *got = set.page;
     else if (!strcmp(what, "drums")) *got = set.drums;
