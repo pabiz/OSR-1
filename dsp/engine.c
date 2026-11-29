@@ -120,7 +120,7 @@ static struct {
     float rev, del, ch_ph1, ch_ph2;
     uint32_t ch_w, dl_w, rv_w[4], ap_w[4], pre_w;
     float rv_lp[4], rv_g[4], rv_hpl, rv_hpr, rv_xl, rv_xr, dl_lp;
-    float dl_time;
+    float dl_time, dl_goal;              /* the delay's time (samples), gliding to its goal (no jumps) */
     /* clock for the screen */
     uint32_t samples;
     volatile int last_step;
@@ -494,7 +494,7 @@ static void run_commands(void)
             E.bpm = c->u.p.bpm; E.cut = c->u.p.cut; E.q = c->u.p.q;
             E.side = c->u.p.side; E.drums_on = c->u.p.drums;
             check_run();
-            E.dl_time = fm_minf(0.75f * 60.0f / E.bpm * SR, (float)(DL_N - 2u));
+            E.dl_goal = fm_minf(0.75f * 60.0f / E.bpm * SR, (float)(DL_N - 2u));
             break;
         case CMD_FX: E.rev = c->u.f.rev; E.del = c->u.f.del; E.trem = c->u.f.trem; E.chorus = c->u.f.chorus; break;
         case CMD_MUFFLE: E.muf_t = c->u.m; break;
@@ -567,7 +567,7 @@ void eng_init(void)
     E.dr.kit.r_f1 = 1720.0f; E.dr.kit.r_f2 = 480.0f; E.dr.kit.r_dec = 0.008f; E.dr.kit.r_noise = 0.25f;
     E.bsound = BASS_ROND; E.blevel = 0.6f; E.bcut = 600.0f;
     for (i = 0; i < 4; i++) E.sg[i] = 1.0f;
-    E.dl_time = 0.75f * 60.0f / 118.0f * SR;
+    E.dl_time = E.dl_goal = 0.75f * 60.0f / 118.0f * SR;
     E.p.engine = ENGINE_SUB; E.p.sus = 1.0f; E.p.atk = 0.01f; E.p.rel = 0.5f; E.p.dec = 0.3f; E.p.level = 1.0f;
     E.p.bass = 0.45f; E.p.mix2 = 0.5f; E.p.ratio = 1.0f; E.p.idx = 1.0f; E.p.idec = 0.4f; E.p.bright = 0.6f;
     E.p.damp = 0.996f; E.p.fdec = 0.3f; E.p.wob_rate = 0.3f;
@@ -660,6 +660,7 @@ void eng_render(int32_t *lr, uint32_t n, float gain)
                 E.muf += (E.muf_t - E.muf) * 0.03f;
                 E.h_lp = fm_flush(E.h_lp); E.h_lp2 = fm_flush(E.h_lp2);
                 E.tr_ph += E.bpm * (2.0f / 60.0f) * (float)cn / SR; if (E.tr_ph >= 1.0f) E.tr_ph -= 1.0f;
+                E.dl_time += fm_clampf((E.dl_goal - E.dl_time) * 0.02f, -1.0f, 1.0f);   /* a tape's glide */
             }
             E.ic1 = fm_flush(E.ic1); E.ic2 = fm_flush(E.ic2); E.dl_lp = fm_flush(E.dl_lp);
             E.rv_hpl = fm_flush(E.rv_hpl); E.rv_hpr = fm_flush(E.rv_hpr); E.k_tail = fm_flush(E.k_tail);
@@ -863,8 +864,10 @@ void eng_render(int32_t *lr, uint32_t n, float gain)
                 E.ch_w = (E.ch_w + 1u) & (CH_N - 1u);
                 /* ping-pong delay (16-bit lines) */
                 {
-                    uint32_t rp = (E.dl_w + DL_N - (uint32_t)E.dl_time) % DL_N;
-                    float dlo = (float)dl_buf[0][rp] * (1.0f / 32767.0f), dro = (float)dl_buf[1][rp] * (1.0f / 32767.0f);
+                    uint32_t di = (uint32_t)E.dl_time, rp = (E.dl_w + DL_N - di) % DL_N, rq = (rp + DL_N - 1u) % DL_N;
+                    float fr = E.dl_time - (float)di, ga = (1.0f - fr) * (1.0f / 32767.0f), gb = fr * (1.0f / 32767.0f);
+                    float dlo = (float)dl_buf[0][rp] * ga + (float)dl_buf[0][rq] * gb;
+                    float dro = (float)dl_buf[1][rp] * ga + (float)dl_buf[1][rq] * gb;
                     float in = (l + r) * 0.5f * dsend;
                     E.dl_lp += 0.36f * (dro - E.dl_lp);          /* ~3.2 kHz in the feedback */
                     dl_buf[0][E.dl_w] = (int16_t)(fm_clampf(in + 0.42f * E.dl_lp, -1.0f, 1.0f) * 32767.0f);
