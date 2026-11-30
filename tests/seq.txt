@@ -152,9 +152,10 @@ expect active 0
 clock 5 21
 midi FB
 clock 70 21
-expect seqstate 4
+expect seqstate 1
 expect active 0
 clock 20 21
+expect seqstate 4
 expect active 1
 expect chord 0
 clock 87 21
@@ -169,6 +170,20 @@ midi FA
 clock 10 21
 expect seqstate 4
 expect chord 0
+midi FC
+wait 30
+expect seqstate 1
+expect active 0
+wait 400
+# a hub whose clock only runs while it plays: Start and its clock together; the loop starts on the first clock, at once
+# (before its tempo is known)
+midi FA
+clock 2 21
+expect seqstate 4
+expect active 1
+expect chord 0
+clock 104 21
+expect chord 4
 midi FC
 wait 30
 expect seqstate 1
