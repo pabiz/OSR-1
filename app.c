@@ -16,11 +16,12 @@
  *                   ENV   groove: BPM, swing, density, sidechain on/off
  *                   LFO   bass: sound, level, motif, filter
  *                   EDIT  decor: creature, eyes, background, accessory
- *                   GLO   drums: pattern (each with its own kit), kick, hi-hat, rim
+ *                   GLO   drums: pattern (each with its own kit), kick, hi-hat, snare (rim, snare and clap)
  *   bottom row      HOME  back to the main page (held: the title, BLOP by Obsimo)
  *                   SAVE  step back: the creature in its bowl, the music heard from outside the room
- *                   ARP   the aquarium's light   SEQ  a pirouette   PLAY  hide the info (just the picture)
- *                   REC   feed it
+ *                   ARP   the aquarium's light (held: feed it)
+ *                   REC   the chord loop: arm (the first chord starts it), again: close the loop on the bar
+ *                   PLAY  the loop: play / stop      SEQ  overdub on / off while it plays (held 1 s: clear it)
  *   OCT- / OCT+ octave.   HOME + REC held 3 s: back to the first-start settings (a countdown).
  *   Settings save themselves a few seconds after the last change. */
 #include "fastmath.h"
@@ -43,7 +44,23 @@ typedef struct {
     uint8_t bsound, blevel, bmotif, bcut;       /* bass */
     uint8_t creature, eyes, decor, acc;         /* decor */
     uint8_t rsv[3];
+    /* (1.2) the chord loop: its length in bars (0: none), and a step's event: 0 none, 1..27 a key + 1, SQ_STOPPED */
+    uint8_t seq_bars;
+    uint8_t seq[SEQ_MAX];
 } settings_t;
+#define SET_OLD_LEN ((int)__builtin_offsetof(settings_t, seq_bars))   /* a 1.1 record: the rest stays as at first */
+#define SQ_STOPPED 255u
+/* the chord loop's state (the sequencer: below, after the UI's basics) */
+enum { SQ_EMPTY, SQ_IDLE, SQ_ARMED, SQ_REC, SQ_PLAY };
+static struct {
+    uint8_t st, dub, pend;               /* state; overdub; a table waits for the engine to let go of the other */
+    int last_pos, last_ev;               /* the step the screen last saw, the event it shows */
+    uint32_t seq_at;                     /* SEQ held since (0: not) */
+    uint8_t seq_long;
+    const seq_ev_t *sent;                /* the table the engine has last been given (0: none) */
+    uint8_t cur;                         /* the buffer it is */
+} sq;
+static seq_ev_t sq_buf[2][SEQ_MAX] PLAT_POOL;   /* (7 KB: in the pool, not the 96 KB of RAM) */
 static settings_t set;
 static uint8_t set_dirty;
 static uint32_t dirty_at;             /* when the settings last changed (auto-save)*/
@@ -375,15 +392,21 @@ static void send_groove(void)
     eng_groove((float)set.swing * 0.01f, ((float)set.dens - 50.0f) * 0.02f, (float)set.gate * 0.01f,
                (float)set.strum * 0.01f);
 }
-static float drum_v(char c) { return c == 'X' ? 1.0f : (c == 'x' || c == 'o') ? 0.6f : 0.0f; }
+static float drum_v(const char *row, int i)   /* "" = an empty row */
+{
+    char c = row[0] ? row[i] : '.';
+    return c == 'X' ? 1.0f : (c == 'x' || c == 'o') ? 0.6f : 0.0f;
+}
 static void send_drums(void)
 {
     drums_t d;
     int i;
     for (i = 0; i < 16; i++) {
-        d.k[i] = drum_v(DRUM_DEF[set.dpat].k[i]);
-        d.h[i] = drum_v(DRUM_DEF[set.dpat].h[i]);
-        d.r[i] = drum_v(DRUM_DEF[set.dpat].r[i]);
+        d.k[i] = drum_v(DRUM_DEF[set.dpat].k, i);
+        d.h[i] = drum_v(DRUM_DEF[set.dpat].h, i);
+        d.r[i] = drum_v(DRUM_DEF[set.dpat].r, i);
+        d.s[i] = drum_v(DRUM_DEF[set.dpat].s, i);
+        d.c[i] = drum_v(DRUM_DEF[set.dpat].c, i);
         d.open[i] = DRUM_DEF[set.dpat].h[i] == 'o';
     }
     d.kit = DRUM_KIT[set.dpat];
@@ -410,22 +433,35 @@ static float vis_pitch(int i, uint32_t now)
     return vis[i].from + (vis[i].to - vis[i].from) * k;
 }
 
-static void play(int idx)
+/* a key's chord: its four notes and the bass (and its name) */
+static void chord_notes(int idx, float *notes, float *bass, char *name)
 {
     chord_t c = build_chord(idx);
-    float notes[4], bass, g = active ? glide_s() : 0.0f;
-    uint32_t now = plat_ms();
-    int i;
     voice_chord(&c, notes);
     spread(notes, set.voicing);
-    bass = (float)(36 + (c.root + c.bass_off) % 12 + clamp(c.shift, -12, 12));
-    chord_name(&c, chord_txt);
+    *bass = (float)(36 + (c.root + c.bass_off) % 12 + clamp(c.shift, -12, 12));
+    if (name) chord_name(&c, name);
+}
+
+/* the screen's side of a chord (the sequencer's chords too, which the engine plays itself) */
+static void play_ui(int idx, const float *notes, float bass)
+{
+    float g = active ? glide_s() : 0.0f;
+    uint32_t now = plat_ms();
+    int i;
     for (i = 0; i < 4; i++) {
         vis[i].from = vis_pitch(i, now); vis[i].to = notes[i]; vis[i].t0 = now; vis[i].dur = (uint32_t)(g * 1000.0f);
     }
     vis[4].from = vis_pitch(4, now); vis[4].to = bass; vis[4].t0 = now; vis[4].dur = (uint32_t)(g * 1000.0f);
     cur_idx = idx;
     active = 1;
+}
+
+static void play(int idx)
+{
+    float notes[4], bass;
+    chord_notes(idx, notes, &bass, chord_txt);
+    play_ui(idx, notes, bass);
     eng_chord(notes, bass, glide_s());
 }
 
@@ -436,7 +472,10 @@ static void stop(void)
     eng_stop();
 }
 
-static void rechord(void) { if (active && cur_idx >= 0) play(cur_idx); }
+static void sq_refresh(void);
+static void sc_pirouette(void);
+static void copy_f(float *d, const float *a, int n) { while (n--) *d++ = *a++; }
+static void rechord(void) { if (active && cur_idx >= 0) play(cur_idx); sq_refresh(); }
 
 /* ------------------------------------------------------------------ pages --- */
 enum { PG_MAIN, PG_FX, PG_ACC, PG_GROOVE, PG_BASS, PG_DECOR, PG_DRUMS, NPAGE };
@@ -469,7 +508,7 @@ static const kdef_t KD[NPAGE][4] = {
      {"BACKDROP", &set.decor, 0, NDECOR - 1, KD_LIST, G_NONE, DECOR_NAME},
      {"EXTRA", &set.acc, 0, NACC - 1, KD_LIST, G_NONE, ACC_NAME}},
     {{"PATTERN", &set.dpat, 0, NDRUM - 1, KD_LIST, G_DRUMS, DRUM_NAME}, {"KICK", &set.dkick, 0, 100, KD_OFF, G_DRUMS, 0},
-     {"HI-HAT", &set.dhat, 0, 100, KD_OFF, G_DRUMS, 0}, {"RIM", &set.drim, 0, 100, KD_OFF, G_DRUMS, 0}},
+     {"HI-HAT", &set.dhat, 0, 100, KD_OFF, G_DRUMS, 0}, {"SNARE", &set.drim, 0, 100, KD_OFF, G_DRUMS, 0}},
 };
 
 static int settings_ok(void)
@@ -481,6 +520,8 @@ static int settings_ok(void)
     for (p = 0; p < NPAGE; p++)
         for (k = 0; k < 4; k++)
             if (*KD[p][k].v < KD[p][k].lo || *KD[p][k].v > KD[p][k].hi) return 0;
+    if (set.seq_bars > SEQ_MAX / 16) return 0;
+    for (k = 0; k < SEQ_MAX; k++) if (set.seq[k] > NKEYS && set.seq[k] != SQ_STOPPED) return 0;
     return 1;
 }
 
@@ -492,8 +533,12 @@ void app_init(void)
         parse_chords(GRID_DEF[g].white, grid_w[g], 8);
         parse_chords(GRID_DEF[g].black, grid_b[g], 5);
     }
-    if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) != (int)sizeof set || !settings_ok())
+    {
+        int n;
         settings_defaults();
+        n = plat_store_load(OBJ_SETTINGS, &set, sizeof set);
+        if ((n != (int)sizeof set && n != SET_OLD_LEN) || !settings_ok()) settings_defaults();
+    }
     eng_init();
     send_sound();
     send_rhythm();
@@ -502,6 +547,8 @@ void app_init(void)
     send_bass();
     send_fx();
     send_params();
+    sq.st = set.seq_bars ? SQ_IDLE : SQ_EMPTY;
+    sq.last_pos = -1; sq.last_ev = -1;
 }
 
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
@@ -521,6 +568,8 @@ static struct {
     uint32_t reset_at;                   /* HOME + REC held since (0: not) */
     uint8_t reset_shown, reset_done;
     uint8_t bowl, dark, clean;           /* fun: the bowl view, the light off, no info on the screen */
+    uint32_t arp_at;                     /* ARP held since (0: not): a tap the light, held food */
+    uint8_t arp_long;
 } ui;
 static void fun(int k);                  /* the bottom row (screen part) */
 
@@ -554,8 +603,210 @@ void app_say(const char *a, const char *b)
 }
 
 static void dirty(void) { set_dirty = 1; dirty_at = plat_ms(); }
+/* ms since a time stamped now | 1 (0 means not set): the | 1 can put it 1 ms ahead, so not a wrap-around */
+static uint32_t since(uint32_t at) { uint32_t d = plat_ms() - at; return d > 0x80000000u ? 0u : d; }
 
 static void wrap_u8(uint8_t *v, int32_t d, int n) { *v = (uint8_t)(((int32_t)*v + d % n + n) % n); }
+
+/* ------------------------------------------------------------------ the chord loop (REC / PLAY / SEQ) --- */
+/* REC arms; the first chord starts the recording (that bar is bar 1); each chord change, and each stop, goes on its
+ * 16th; REC (or PLAY) again closes the loop on the bar (8 bars at most: it closes itself). PLAY starts and stops it,
+ * SEQ toggles overdub while it plays (held 1 s: the loop cleared). The keys are what is kept: the chords are worked out
+ * from the grid, key, voicing... as they are now (change them and the loop follows). The engine plays the loop on its
+ * steps (in time, with a MIDI clock too); the screen follows what it plays. */
+
+static int sq_len(void) { return (int)set.seq_bars * 16; }
+
+/* the loop's table, worked out into the buffer the engine is not reading, and sent; 0: not now (it has not taken
+ * the last one yet: input() tries again) */
+static int sq_send(int start)
+{
+    seq_ev_t *t;
+    float notes[4], bass;
+    int i;
+    if (sq.sent && eng_seq_tab() != sq.sent) { sq.pend = 1; return 0; }
+    sq.pend = 0;
+    sq.cur ^= 1u;
+    t = sq_buf[sq.cur];
+    for (i = 0; i < SEQ_MAX; i++) {
+        uint8_t e = set.seq[i];
+        t[i].type = e == 0u ? SEQ_NONE : e == SQ_STOPPED ? SEQ_STOP : SEQ_CHORD;
+        if (t[i].type == SEQ_CHORD) {
+            chord_notes((int)e - 1, notes, &bass, 0);
+            copy_f(t[i].notes, notes, 4);
+            t[i].bass = bass;
+            t[i].glide = glide_s();
+        }
+    }
+    sq.sent = t;
+    eng_seq(t, sq.st == SQ_REC ? 0 : sq_len(), start);
+    return 1;
+}
+static void sq_refresh(void) { if (sq.st == SQ_REC || sq.st == SQ_PLAY) sq_send(SEQ_KEEP); }
+static void sq_off(void)
+{
+    sq.sent = 0;
+    sq.pend = 0;
+    eng_seq(0, 0, SEQ_KEEP);
+}
+
+/* the step a key pressed now goes on: the one under way, or the next if it is past its middle */
+static int sq_step_now(void)
+{
+    uint32_t at, now = plat_ms();
+    float bpm = ck_bpm > 0.0f ? ck_bpm : (float)set.bpm, step_ms = 15000.0f / bpm;
+    int pos = eng_seq_pos(&at), len = eng_seq_len();
+    if (pos < 0) return 0;
+    if ((float)(now - at) > step_ms * 0.5f) pos++;
+    if (len > 0) pos %= len;
+    return pos < SEQ_MAX ? pos : -1;
+}
+
+static void sq_record(int ev)            /* ev: key + 1, or SQ_STOPPED */
+{
+    int pos;
+    if (!(sq.st == SQ_REC || (sq.st == SQ_PLAY && sq.dub))) return;
+    pos = sq_step_now();
+    if (pos < 0) return;
+    set.seq[pos] = (uint8_t)ev;
+    sq.last_ev = pos;                    /* (already heard: the screen has it) */
+    sq_refresh();
+    dirty();
+}
+
+/* a key pressed while armed (ev: key + 1): the recording starts, this bar its bar 1 */
+static void sq_rec_start(int ev)
+{
+    uint32_t at, now = plat_ms();
+    int kick, step = eng_last_step(&at, &kick), start = SEQ_NOW, pos = 0;
+    float bpm = ck_bpm > 0.0f ? ck_bpm : (float)set.bpm, step_ms = 15000.0f / bpm;
+    memset(set.seq, 0, sizeof set.seq);
+    set.seq_bars = 0;
+    sq.st = SQ_REC;
+    sq.dub = 0;
+    sq.last_pos = -1; sq.last_ev = -1;
+    if (step >= 0 && (float)(now - at) < step_ms * 1.5f) {    /* the steps run (a chord plays, or a clock): on them */
+        if ((float)(now - at) > step_ms * 0.5f) step++;
+        if (step >= 16) start = SEQ_NEXT;                       /* just before the bar: the next one is bar 1 */
+        else pos = step;
+    }
+    set.seq[pos] = (uint8_t)ev;
+    sq.last_ev = pos;
+    sq.sent = 0;                                                /* (off since REC: either buffer is free) */
+    sq_send(start);
+    dirty();
+    app_say("RECORDING", "REC AGAIN: LOOP");
+}
+
+/* REC (or PLAY) while recording: the loop closes on the nearest bar line (one bar at least) */
+static void sq_rec_close(void)
+{
+    int pos = eng_seq_pos(0), bars = pos < 0 ? 1 : pos / 16 + (pos % 16 >= 4 ? 1 : 0), i;
+    char t[16];
+    if (bars < 1) bars = 1;
+    if (bars > SEQ_MAX / 16) bars = SEQ_MAX / 16;
+    for (i = bars * 16; i < SEQ_MAX; i++) set.seq[i] = 0;
+    set.seq_bars = (uint8_t)bars;
+    sq.st = SQ_PLAY;
+    sq_send(SEQ_KEEP);
+    int_text(bars, t);
+    text_cat(t, bars == 1 ? " BAR" : " BARS");
+    app_say("LOOP", t);
+    dirty();
+}
+
+static void sq_play(void)
+{
+    if (!set.seq_bars) { app_say("NO LOOP", "REC TO RECORD ONE"); return; }
+    sq.st = SQ_PLAY;
+    sq.dub = 0;
+    sq.last_pos = -1; sq.last_ev = -1;
+    sq_send(SEQ_NEXT);
+    app_say("LOOP", "PLAY");
+}
+
+static void sq_stop(void)
+{
+    sq_off();
+    sq.st = set.seq_bars ? SQ_IDLE : SQ_EMPTY;
+    sq.dub = 0;
+    if (active) stop();
+    app_say("LOOP", "STOP");
+}
+
+static void sq_button(int k)
+{
+    switch (k) {
+    case B_REC:
+        if (sq.st == SQ_REC) sq_rec_close();
+        else if (sq.st == SQ_ARMED) { sq.st = set.seq_bars ? SQ_IDLE : SQ_EMPTY; app_say("REC", "CANCELLED"); }
+        else {
+            if (sq.st == SQ_PLAY) { sq_off(); sq.dub = 0; }
+            sq.st = SQ_ARMED;
+            app_say("REC ARMED", "PLAY A CHORD");
+        }
+        break;
+    case B_PLAY:
+        if (sq.st == SQ_REC) sq_rec_close();
+        else if (sq.st == SQ_PLAY) sq_stop();
+        else if (sq.st == SQ_ARMED) { sq.st = set.seq_bars ? SQ_IDLE : SQ_EMPTY; app_say("REC", "CANCELLED"); }
+        else sq_play();
+        break;
+    case B_SEQ: sq.seq_at = plat_ms() | 1u; sq.seq_long = 0; break;     /* acts on release (held: clear) */
+    default: break;
+    }
+}
+
+/* each input: SEQ's hold and release, a table still to send, and the screen following the loop */
+static void sq_poll(uint32_t btn, uint32_t prev)
+{
+    int pos;
+    if (sq.seq_at) {
+        if ((btn >> B_SEQ) & 1u) {
+            if (!sq.seq_long && since(sq.seq_at) > 1000u) {
+                sq.seq_long = 1;
+                if (sq.st == SQ_PLAY || sq.st == SQ_REC) { sq_off(); if (active) stop(); }
+                memset(set.seq, 0, sizeof set.seq);
+                set.seq_bars = 0;
+                sq.st = SQ_EMPTY;
+                sq.dub = 0;
+                app_say("LOOP", "CLEARED");
+                dirty();
+            }
+        } else if ((prev >> B_SEQ) & 1u) {
+            if (!sq.seq_long) {
+                if (sq.st == SQ_PLAY) { sq.dub ^= 1u; app_say("OVERDUB", sq.dub ? "ON" : "OFF"); }
+                else app_say("LOOP", set.seq_bars ? "PLAY TO START" : "REC TO RECORD ONE");
+            }
+            sq.seq_at = 0;
+        }
+    }
+    if (sq.pend && (sq.st == SQ_REC || sq.st == SQ_PLAY)) sq_send(SEQ_KEEP);
+    if (sq.st == SQ_REC && eng_seq_len() == SEQ_MAX) {          /* 8 bars: it closed itself */
+        set.seq_bars = SEQ_MAX / 16;
+        sq.st = SQ_PLAY;
+        app_say("LOOP", "8 BARS");
+        dirty();
+    }
+    if (sq.st != SQ_PLAY && sq.st != SQ_REC) return;
+    pos = eng_seq_pos(0);
+    if (pos < 0 || pos == sq.last_pos) return;
+    sq.last_pos = pos;
+    if (sq.st == SQ_PLAY && pos == 0) sc_pirouette();              /* the loop comes round: a pirouette */
+    {   /* the last event at or before it (the engine plays it on its step, or caught up after a jump) */
+        int len = sq.st == SQ_PLAY ? sq_len() : SEQ_MAX, p = pos, n;
+        for (n = 0; n < len && !set.seq[p]; n++) p = p > 0 ? p - 1 : len - 1;
+        if (n == len || p == sq.last_ev) return;
+        sq.last_ev = p;
+        if (sq.st == SQ_REC && p > pos) return;                    /* (recording: nothing behind bar 1) */
+        if (set.seq[p] == SQ_STOPPED) { if (active) { active = 0; cur_idx = -1; } }
+        else {
+            int k = (int)set.seq[p] - 1;
+            float notes[4], bass;
+            if (!active || cur_idx != k) { chord_notes(k, notes, &bass, chord_txt); play_ui(k, notes, bass); }
+        }
+    }
+}
 
 /* a quick turn moves further: x1 slow, x2, x4 when the detents come close together */
 static uint32_t enc_at[NE];
@@ -619,6 +870,7 @@ static void knob(int k, int32_t e)
     if (n == *d->v) return;
     *d->v = (uint8_t)n;
     apply_group(d->grp);
+    if (d->v == &set.glide) sq_refresh();
     dirty();
 }
 
@@ -663,10 +915,11 @@ static void button(int k)
         eng_muffle(ui.bowl ? 1.0f : 0.0f);
         return;
     case B_REC:
-        if ((ui.btn >> B_HOME) & 1u) return;      /* HOME + REC: the reset (input), not food */
-        fun(k);
+        if ((ui.btn >> B_HOME) & 1u) return;      /* HOME + REC: the reset (input), not the loop */
+        sq_button(k);
         return;
-    case B_ARP: case B_SEQ: case B_PLAY: fun(k); return;
+    case B_SEQ: case B_PLAY: sq_button(k); return;
+    case B_ARP: ui.arp_at = plat_ms() | 1u; ui.arp_long = 0; return;   /* acts on release (held: food) */
     case B_OCTDN:
     case B_OCTUP:
         set.octave = (int8_t)clamp(set.octave + (k == B_OCTUP ? 1 : -1), -2, 2);
@@ -688,16 +941,26 @@ static void input(void)
         uint32_t bit = 1u << k;
         if ((keys & bit) && !(ui.keys & bit)) {
             /* with a rhythm the chord keeps playing: the same key again stops it */
-            if (set.rhythm && active && held_idx < 0 && cur_idx == (int)k) stop();
-            else { held_idx = (int)k; play((int)k); }
+            if (set.rhythm && active && held_idx < 0 && cur_idx == (int)k) { stop(); sq_record(SQ_STOPPED); }
+            else {
+                if (sq.st == SQ_ARMED) sq_rec_start((int)k + 1);
+                else sq_record((int)k + 1);
+                held_idx = (int)k;
+                play((int)k);
+            }
         } else if (!(keys & bit) && (ui.keys & bit) && held_idx == (int)k) {
             held_idx = -1;
-            if (!set.rhythm) stop();
+            if (!set.rhythm) { stop(); sq_record(SQ_STOPPED); }
         }
     }
     for (k = 0; k < NB; k++) {
         uint32_t bit = 1u << k;
         if ((btn & bit) && !(ui.btn & bit)) button((int)k);
+    }
+    sq_poll(btn, ui.btn);
+    if (ui.arp_at) {                     /* ARP: a tap the light, held food */
+        if ((btn >> B_ARP) & 1u) { if (!ui.arp_long && since(ui.arp_at) > 600u) { ui.arp_long = 1; fun(B_REC); } }
+        else { if (!ui.arp_long) fun(B_ARP); ui.arp_at = 0; }
     }
     /* HOME + REC held 3 s: back to the settings of the first start (a countdown; let go before: nothing) */
     if (((btn >> B_HOME) & 1u) && ((btn >> B_REC) & 1u)) {
@@ -705,12 +968,14 @@ static void input(void)
         char t[4];
         if (!ui.reset_at) { ui.reset_at = now | 1u; ui.reset_shown = 0; ui.reset_done = 0; }
         ui.home_long = 1; ui.help = 0;
-        held = now - ui.reset_at;
+        held = since(ui.reset_at);
         if (!ui.reset_done && held >= 3000u) {
             uint8_t page = PG_MAIN;
             ui.reset_done = 1;
+            if (sq.st == SQ_PLAY || sq.st == SQ_REC) sq_off();
             if (active) stop();
             settings_defaults();
+            sq.st = SQ_EMPTY; sq.dub = 0;
             set.page = page;
             ui.bowl = ui.dark = ui.clean = 0;
             eng_muffle(0.0f);
@@ -740,7 +1005,7 @@ static void input(void)
     ui.keys = keys;
     ui.btn = btn;
     /* auto-save: 4 s after the last change, and never while a chord plays (a flash write stops the sound) */
-    if (set_dirty && !active && plat_ms() - dirty_at > 4000u) {
+    if (set_dirty && !active && sq.st != SQ_PLAY && sq.st != SQ_REC && plat_ms() - dirty_at > 4000u) {
         if (plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0) set_dirty = 0;
         else dirty_at = plat_ms();
     }
@@ -749,7 +1014,10 @@ static void input(void)
     if (set.page != PG_MAIN) lit_btn |= 1u << PAGE_BTN[set.page];
     if (ui.bowl) lit_btn |= 1u << B_SAVE;
     if (ui.dark) lit_btn |= 1u << B_ARP;
-    if (ui.clean) lit_btn |= LED_PLAY_GREEN;
+    if (sq.st == SQ_PLAY) lit_btn |= LED_PLAY_GREEN;                       /* the loop plays */
+    if (sq.st == SQ_REC || (sq.st == SQ_ARMED && (now / 250u) % 2u)) lit_btn |= 1u << B_REC;   /* records / armed */
+    if (sq.st == SQ_PLAY && sq.dub && (now / 400u) % 2u) lit_btn |= 1u << B_REC;            /* overdub */
+    if (sq.dub) lit_btn |= 1u << B_SEQ;
     /* OCT- / OCT+: lit on the side the octave went, blinking at two octaves */
     if (set.octave) {
         uint32_t ob = 1u << (set.octave < 0 ? B_OCTDN : B_OCTUP);
@@ -769,8 +1037,8 @@ void app_input_only(void) { input(); }
  * It swims to the chord (left/right = the key, up/down = the pitch, gliding with GLIDE), puffs up on the
  * rhythm's hits, is squashed by the sidechain, each kick sends a ripple. The water changes colour with the
  * chords. CUTOFF: bright or murky water; REVERB: glowing specks; DELAY: echoes of the creature.
- * At the start, and while HOME is held: the title, BLOP by Obsimo. The bottom row plays with it: the bowl (SAVE), the light (ARP), a pirouette (SEQ), no info (PLAY),
- * food (REC). Info on two translucent bands. Each half (240 x 120) is drawn into the
+ * At the start, and while HOME is held: the title, BLOP by Obsimo. The bottom row plays with it: the bowl (SAVE), the
+ * light (ARP), food (ARP held); a pirouette each time the chord loop comes round. Info on two translucent bands. Each half (240 x 120) is drawn into the
  * canvas and sent, ~25 times a second. */
 #define NC 80                            /* big pixels a side */
 #define BAND_TOP 13                      /* rows 0..12 under the top band */
@@ -1179,11 +1447,11 @@ static void water(float x, float y, float *c)
     }
 }
 
-static inline uint16_t px565(float r, float g, float b)
+static inline int32_t sat255(int32_t v) { return v > 255 ? 255 : v; }
+/* a sub-pixel: each channel times k/256 (256 = as is, 90 = 0.35, 102 = 0.4, 36 = 0.14), to 0..255, as RGB565 */
+static inline uint16_t sub565(int32_t r, int32_t kr, int32_t g, int32_t kg, int32_t b, int32_t kb)
 {
-    int32_t R = (int32_t)(r * 255.0f), G = (int32_t)(g * 255.0f), B = (int32_t)(b * 255.0f);
-    R = R < 0 ? 0 : R > 255 ? 255 : R; G = G < 0 ? 0 : G > 255 ? 255 : G; B = B < 0 ? 0 : B > 255 ? 255 : B;
-    return swap16(RGB(R, G, B));
+    return swap16(RGB(sat255((r * kr) >> 8), sat255((g * kg) >> 8), sat255((b * kb) >> 8)));
 }
 
 #define BOWL_CY 36.0f                    /* the bowl view's centre (screen rows): the table above the bottom band */
@@ -1427,14 +1695,16 @@ static void draw_cells(int r0)
     for (cy = r0; cy < r0 + 40; cy++) {
         uint16_t *row = cv_px + (uint32_t)(cy - r0) * 3u * 240u;
         for (cx = 0; cx < NC; cx++) {
-            float r, g, b;
+            int32_t R, G, B;
             uint16_t a0, a1, a2, d0, d1, d2;
             uint16_t *p = row + cx * 3;
             cell(cx, cy, c);
-            r = c[0] * 1.15f; g = c[1] * 1.15f; b = c[2] * 1.15f;
-            a0 = px565(r, g * 0.35f, b * 0.35f); a1 = px565(r * 0.35f, g, b * 0.35f); a2 = px565(r * 0.35f, g * 0.35f, b);
-            d0 = px565(r * 0.4f, g * 0.14f, b * 0.14f); d1 = px565(r * 0.14f, g * 0.4f, b * 0.14f);
-            d2 = px565(r * 0.14f, g * 0.14f, b * 0.4f);
+            /* the cell's colour once in integers (0..1020: 4 x over bright), then its six sub-pixels from it:
+             * 3 float conversions a cell instead of 18 */
+            R = (int32_t)(c[0] * (1.15f * 255.0f)); G = (int32_t)(c[1] * (1.15f * 255.0f)); B = (int32_t)(c[2] * (1.15f * 255.0f));
+            R = R < 0 ? 0 : R > 1020 ? 1020 : R; G = G < 0 ? 0 : G > 1020 ? 1020 : G; B = B < 0 ? 0 : B > 1020 ? 1020 : B;
+            a0 = sub565(R, 256, G, 90, B, 90); a1 = sub565(R, 90, G, 256, B, 90); a2 = sub565(R, 90, G, 90, B, 256);
+            d0 = sub565(R, 102, G, 36, B, 36); d1 = sub565(R, 36, G, 102, B, 36); d2 = sub565(R, 36, G, 36, B, 102);
             p[0] = a0; p[1] = a1; p[2] = a2;
             p[240] = a0; p[241] = a1; p[242] = a2;
             p[480] = d0; p[481] = d1; p[482] = d2;
@@ -1443,15 +1713,15 @@ static void draw_cells(int r0)
 }
 
 /* ---- the bottom row */
+static void sc_pirouette(void) { sc.rot_at = plat_ms(); }
+
 static void fun(int k)
 {
     uint32_t now = plat_ms();
     int i;
     switch (k) {
     case B_ARP: ui.dark ^= 1u; break;                                          /* the light */
-    case B_SEQ: sc.rot_at = now; break;                                        /* a pirouette */
-    case B_PLAY: ui.clean ^= 1u; break;                                        /* just the picture */
-    case B_REC:                                                                /* food */
+    case B_REC:                                                                /* food (ARP held) */
         for (i = 0; i < NFLAKE; i++) {
             sc.fl[i].on = 1;
             sc.fl[i].x = fm_clampf(sc.x + (srnd() - 0.5f) * 36.0f, 6.0f, 74.0f);
@@ -1567,6 +1837,7 @@ static void scene_step(uint32_t now, float dt)
         sc.title_ms = ui.help ? (float)(now - ui.home_at - 600u) : (float)since;
         sc.title += (tt - sc.title) * fm_minf(1.0f, dt * 8.0f);
         if (tt >= 1.0f && since < 3000u) sc.title = 1.0f;
+        if (sc.title < 0.002f && tt <= 0.0f) sc.title = 0.0f;   /* gone: else a float this small stays (and every cell asks) */
     }
     sc.bands += ((ui.clean || sc.title > 0.05f ? 0.0f : 1.0f) - sc.bands) * fm_minf(1.0f, dt * 6.0f);
     /* the delay's echoes */
@@ -1629,14 +1900,24 @@ static void draw_top_text(void)
 static void draw_bottom_text(void)       /* in the second canvas: y 0 = screen row 120 */
 {
     int k;
+    uint32_t now = plat_ms();
     int32_t y0 = 189 - 120, tw = text_w(&FONT_T, PAGE_NAME[set.page]) + 10;
     uint16_t pc = page_col();
     char t[32];
     cv_rect(6, y0 + 1, tw, 13, pc);
     cv_text(11, y0 + 1, &FONT_T, PAGE_NAME[set.page], RGB(0, 0, 0));
     t[0] = 0;
-    text_cat(t, set.rhythm ? RHYTHM_NAME[set.rhythm] : "RHYTHM OFF");
-    if (set.drums) text_cat(t, " + DRUMS");
+    if (sq.st == SQ_ARMED) text_cat(t, (now / 400u) % 2u ? "REC: PLAY A CHORD" : "REC ARMED");
+    else if (sq.st == SQ_REC || sq.st == SQ_PLAY) {     /* the loop: where it is, bar of bars */
+        char n[8];
+        int pos = eng_seq_pos(0), bar = pos < 0 ? 1 : pos / 16 + 1;
+        text_cat(t, sq.st == SQ_REC ? "REC  BAR " : sq.dub ? "OVERDUB  " : "LOOP  ");
+        int_text(bar, n); text_cat(t, n);
+        if (sq.st == SQ_PLAY) { text_cat(t, "/"); int_text(set.seq_bars, n); text_cat(t, n); }
+    } else {
+        text_cat(t, set.rhythm ? RHYTHM_NAME[set.rhythm] : "RHYTHM OFF");
+        if (set.drums) text_cat(t, " + DRUMS");
+    }
     cv_text(232 - text_w(&FONT_T, t), y0 + 1, &FONT_T, t, RGB(170, 166, 180));
     for (k = 0; k < 4; k++) {
         char v[24];
@@ -1715,6 +1996,12 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "syncsrc")) *got = ck_bpm > 0.0f ? (int)ck.src : -1;   /* PORT_*: 0 USB, 2 TRS */
     else if (!strcmp(what, "syncplaced")) *got = ck_placed;
     else if (!strcmp(what, "syncchanges")) *got = (int)ck_changes;
+    else if (!strcmp(what, "seqstate")) *got = sq.st;          /* 0 empty, 1 idle, 2 armed, 3 rec, 4 play */
+    else if (!strcmp(what, "seqbars")) *got = set.seq_bars;
+    else if (!strcmp(what, "seqdub")) *got = sq.dub;
+    else if (!strcmp(what, "seqpos")) *got = eng_seq_pos(0);
+    else if (!strcmp(what, "seqevents")) { int i, n = 0; for (i = 0; i < SEQ_MAX; i++) n += set.seq[i] != 0; *got = n; }
+    else if (!strcmp(what, "dpat")) *got = set.dpat;
     else if (!strcmp(what, "syncbar")) *got = (int)(((ck.pos % 96) + 96) % 96);   /* clocks into the bar */
     else if (!strcmp(what, "side")) *got = set.side;
     else if (!strcmp(what, "page")) *got = set.page;
