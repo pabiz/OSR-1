@@ -27,7 +27,7 @@ Une seule fonction par commande, sans touche shift.
 | HOME | Retour à la page principale. Tenu : l'aide |
 | SAVE | Recul : la bestiole dans son bocal, la musique entendue depuis l'extérieur |
 | REC | Boucle d'accords : armer (le premier accord lance l'enregistrement), REC à nouveau : la boucle se ferme sur la mesure |
-| PLAY | Boucle : lecture / arrêt |
+| PLAY | Boucle : lecture / arrêt (le dernier accord continue : on reprend la main sans coupure) |
 | SEQ | Overdub on / off pendant la lecture (tenu 1 s : boucle effacée) |
 | ARP | La lampe (tenu : nourrir) |
 | OCT- / OCT+ | Octave |
@@ -48,7 +48,8 @@ Les réglages se sauvent tout seuls 4 secondes après le dernier changement, qua
 REC arme la boucle (la touche clignote). Le premier accord joué lance l'enregistrement : sa mesure devient la mesure 1.
 Chaque changement d'accord (et chaque arrêt, en rythme OFF ou en retapant la même touche) est placé sur la double-croche
 la plus proche. REC (ou PLAY) une deuxième fois ferme la boucle sur la barre de mesure la plus proche : de 1 à 8 mesures
-(à 8 mesures elle se ferme toute seule). Ensuite elle tourne : PLAY l'arrête et la relance (depuis la mesure 1), SEQ active
+(à 8 mesures elle se ferme toute seule). Ensuite elle tourne : PLAY l'arrête (son dernier accord continue avec le
+rythme et la batterie, sans coupure : on reprend la main) et la relance (depuis la mesure 1), SEQ active
 l'overdub (les accords joués s'ajoutent), SEQ tenu 1 s l'efface. Rythme, basse et batterie jouent par-dessus comme
 d'habitude, et la boucle suit l'horloge MIDI.
 
