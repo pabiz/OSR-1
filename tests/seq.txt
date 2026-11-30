@@ -1,6 +1,23 @@
 # Blop's chord loop (REC / PLAY / SEQ) in the host simulator:
 #   build/host/blop_host tests/seq.txt build/host
 wait 3600
+# the auto-save waits for silence: not in a release or a reverb tail (a flash write cuts the sound: a click)
+expect rhythm 0
+tap FX
+wait 30
+spin K4 40
+wait 30
+tap FX
+wait 30
+key 7 down
+wait 4500
+key 7 up
+wait 150
+expect active 0
+expect dirty 1
+wait 6000
+expect dirty 0
+shot groove_cpu.png
 # a rhythm (the chords latch), the drums on
 turn ALGO 2
 wait 30
@@ -49,15 +66,24 @@ wait 2034
 expect chord 9
 wait 2034
 expect chord 0
-# PLAY: the loop stops, its last chord plays on (no break: the player takes over); the same key stops it
+# PLAY tapped: the loop stops, and the sound with it
 tap PLAY
 wait 60
 expect seqstate 1
+expect active 0
+# PLAY again, then held: the loop stops, its last chord plays on (no break: the player takes over); the same key stops it
+tap PLAY
+wait 300
+expect seqstate 4
+press PLAY
+wait 60
+expect seqstate 1
 expect active 1
-expect chord 0
+wait 640
+expect active 1
+release PLAY
 wait 1000
 expect active 1
-expect chord 0
 key 0 down
 wait 20
 key 0 up
@@ -88,8 +114,10 @@ wait 20
 key 14 up
 wait 30
 expect seqevents 5
-# stopped, its last chord plays on; stopped too, the loop is saved; a reboot keeps it
-tap PLAY
+# stopped (PLAY held), its last chord plays on; stopped too, the loop is saved; a reboot keeps it
+press PLAY
+wait 700
+release PLAY
 wait 60
 expect seqstate 1
 expect active 1
