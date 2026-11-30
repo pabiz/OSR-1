@@ -51,7 +51,9 @@ la plus proche. REC (ou PLAY) une deuxième fois ferme la boucle sur la barre de
 (à 8 mesures elle se ferme toute seule). Ensuite elle tourne : PLAY l'arrête (PLAY tenu
 une demi-seconde : son dernier accord continue avec le rythme et la batterie, sans coupure : on reprend la main) et la relance (depuis la mesure 1), SEQ active
 l'overdub (les accords joués s'ajoutent), SEQ tenu 1 s l'efface. Rythme, basse et batterie jouent par-dessus comme
-d'habitude, et la boucle suit l'horloge MIDI.
+d'habitude, et la boucle suit l'horloge MIDI. Elle suit aussi son transport (un hub MIDI, Ableton) : Start la lance
+depuis la mesure 1 sur la barre de mesure de l'horloge, Stop l'arrête (le son aussi), Continue relance une boucle que
+Stop avait arrêtée, à la barre suivante. Un Start renvoyé à chaque mesure (un hub, un looper) ne change rien.
 
 La boucle garde les touches, pas les notes : changer de grille, de tonalité, de voicing ou d'octave la transpose. Elle est
 sauvegardée avec les réglages (quand elle est arrêtée : une écriture en flash couperait le son). Le bas de l'écran
