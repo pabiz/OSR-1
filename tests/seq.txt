@@ -1,0 +1,139 @@
+# Blop's chord loop (REC / PLAY / SEQ) in the host simulator:
+#   build/host/blop_host tests/seq.txt build/host
+wait 3600
+# a rhythm (the chords latch), the drums on
+turn ALGO 2
+wait 30
+spin K4 60
+wait 30
+expect seqstate 0
+# REC: armed; the first chord starts the recording, that bar is bar 1
+tap REC
+wait 30
+expect seqstate 2
+key 0 down
+wait 20
+key 0 up
+wait 30
+expect seqstate 3
+expect seqevents 1
+shot seq_rec.png
+# a chord a bar (118 BPM: 2034 ms a bar), then REC just after bar 5 begins: a loop of 4 bars
+wait 1934
+key 4 down
+wait 20
+key 4 up
+wait 2014
+key 7 down
+wait 20
+key 7 up
+wait 2014
+key 9 down
+wait 20
+key 9 up
+wait 2080
+tap REC
+wait 30
+expect seqstate 4
+expect seqbars 4
+expect seqevents 4
+shot seq_loop.png
+# it plays the chords back, a bar each, round and round
+wait 900
+expect chord 0
+wait 2034
+expect chord 4
+wait 2034
+expect chord 7
+wait 2034
+expect chord 9
+wait 2034
+expect chord 0
+# PLAY: stop (the chord with it); PLAY again: from bar 1
+tap PLAY
+wait 60
+expect seqstate 1
+expect active 0
+tap PLAY
+wait 300
+expect seqstate 4
+expect active 1
+expect chord 0
+# SEQ: overdub; a chord played now goes into the loop
+tap SEQ
+wait 30
+expect seqdub 1
+wait 1000
+key 12 down
+wait 20
+key 12 up
+wait 30
+expect seqevents 5
+tap SEQ
+wait 30
+expect seqdub 0
+# a key played without overdub is not kept
+key 14 down
+wait 20
+key 14 up
+wait 30
+expect seqevents 5
+# stopped, the loop is saved; a reboot keeps it
+tap PLAY
+wait 5000
+reboot
+wait 3600
+expect seqstate 1
+expect seqbars 4
+expect seqevents 5
+# SEQ held 1 s: cleared
+press SEQ
+wait 1200
+release SEQ
+wait 30
+expect seqstate 0
+expect seqbars 0
+expect seqevents 0
+# rhythm OFF (held chords): the release is kept as a stop
+turn ALGO -2
+wait 30
+expect rhythm 0
+tap REC
+wait 30
+key 2 down
+wait 1000
+key 2 up
+wait 1000
+key 5 down
+wait 500
+key 5 up
+wait 1600
+tap PLAY
+wait 30
+expect seqstate 4
+expect seqbars 2
+expect seqevents 4
+wait 700
+expect active 1
+expect chord 2
+wait 800
+expect active 0
+wait 600
+expect active 1
+expect chord 5
+wait 600
+expect active 0
+tap PLAY
+wait 30
+# an open recording closes itself at 8 bars
+tap REC
+wait 30
+key 3 down
+wait 20
+key 3 up
+wait 17000
+expect seqstate 4
+expect seqbars 8
+tap PLAY
+wait 30
+expect seqstate 1
