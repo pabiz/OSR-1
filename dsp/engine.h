@@ -76,11 +76,12 @@ void eng_panic(void);
 enum { SEQ_NONE, SEQ_CHORD, SEQ_STOP };
 typedef struct { uint8_t type; float notes[4], bass, glide; } seq_ev_t;
 enum { SEQ_KEEP, SEQ_NOW, SEQ_NEXT, SEQ_SYNC };   /* the loop's bar 1: as it is, the bar playing now, the next bar,
-                                                  * the outside clock's next bar line (a host's Start) */
+                                                  * from a moment (eng_seq_from: a host's Start, its first clock) */
 /* tab: SEQ_MAX events the render reads until another table comes (NULL: the sequencer off); len: the loop in steps (a
  * multiple of 16; 0 = still open: recording, it closes itself at SEQ_MAX). The table must not change while the render
  * reads it: write another and send that (eng_seq_tab says which one the render took) */
 void eng_seq(const seq_ev_t *tab, int len, int start);
+void eng_seq_from(const seq_ev_t *tab, int len, uint32_t at_ms);   /* bar 1 and the steps' step 1 began at at_ms */
 const seq_ev_t *eng_seq_tab(void);
 int eng_seq_pos(uint32_t *at_ms);      /* the loop's step last played (-1: none), and when (plat_ms) */
 int eng_seq_len(void);                 /* the loop's length in steps as the render has it (0: open) */
