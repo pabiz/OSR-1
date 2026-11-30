@@ -3,10 +3,11 @@
 /* OSR-1 data: generated from the browser prototype (gen_data.mjs), then the names translated to English
  * and 2-STEP moved first in the rhythms, by hand (keep this if you regenerate). */
 #pragma once
-static const char *const FAMILY_NAME[4] = {"PADS", "KEYS", "PLUCKS", "EXPERIMENTAL"};
-#define NFAMILY 4
+/* VINTAGE (the fifth family) written by hand (1.2), its levels matched to the others' (loudest 50 ms, RMS) */
+static const char *const FAMILY_NAME[5] = {"PADS", "KEYS", "PLUCKS", "EXPERIMENTAL", "VINTAGE"};
+#define NFAMILY 5
 #define PER_FAMILY 8
-static const char *const SOUND_NAME[32] = {
+static const char *const SOUND_NAME[40] = {
     "SYRUP",
     "STAINED GLASS",
     "DISTANT RAVE",
@@ -38,9 +39,26 @@ static const char *const SOUND_NAME[32] = {
     "CRYSTALS",
     "GLASS FLUTE",
     "BENT HARP",
-    "DROWNED ORGAN"
+    "DROWNED ORGAN",
+    "STRING MACHINE",
+    "SOFT BRASS",
+    "SUITCASE",
+    "CHOIR",
+    "SAW STACK",
+    "STEEL PAN",
+    "MUSIC BOX",
+    "CLAVINET"
 };
-static const sound_t SOUNDS[32] = {
+/* the VINTAGE levels, measured in the host simulator against the 32 others (their median, -26 dB) */
+#define LV_STRINGS 0.9f
+#define LV_BRASS 1.16f
+#define LV_SUITCASE 0.8f
+#define LV_CHOIR 1.03f
+#define LV_SAWS 0.89f
+#define LV_PAN 1.05f
+#define LV_MUSICBOX 1.0f
+#define LV_CLAV 1.3f
+static const sound_t SOUNDS[40] = {
     {ENGINE_SUB, 0, 0, 14.0f, 0.0f, 0.8f, 1.0f, 1.0f, 0.4f, 0.2f, 0.0f, 0.6f, 0.996f, 0.12f, 0.3f, 1.0f, 1.2f, 0.6f, 0.6f, 0.8f, 14.0f, 0.25f, 0.0f, 0.45f, 0.78f},   /* Sirop */
     {ENGINE_SUB, 0, 1, 7.0f, 0.0f, 0.45f, 1.0f, 1.0f, 0.4f, 0.2f, 0.0f, 0.6f, 0.996f, 0.04f, 0.3f, 1.0f, 0.6f, 1.6f, 0.35f, 0.6f, 6.0f, 0.35f, 0.0f, 0.45f, 0.84f},   /* Vitrail */
     {ENGINE_SUB, 0, 0, 22.0f, 12.0f, 0.6f, 1.0f, 1.0f, 0.4f, 0.2f, 0.0f, 0.6f, 0.996f, 0.01f, 0.5f, 0.7f, 0.4f, 2.5f, 0.22f, 0.5f, 3.0f, 0.2f, 0.0f, 0.45f, 1.21f},   /* Rave lointain */
@@ -73,6 +91,16 @@ static const sound_t SOUNDS[32] = {
     {ENGINE_FM, 0, 0, 6.0f, 0.0f, 0.5f, 2.0f, 0.6f, 1.0f, 0.5f, 0.0f, 0.6f, 0.996f, 0.12f, 0.3f, 1.0f, 0.8f, 0.4f, 0.3f, 0.6f, 6.0f, 4.5f, 0.025f, 0.45f, 0.56f},   /* Flûte de verre */
     {ENGINE_PLUCK, 0, 0, 6.0f, 0.0f, 0.5f, 1.0f, 1.0f, 0.4f, 0.2f, 0.0f, 0.6f, 0.998f, 0.001f, 0.3f, 1.0f, 0.6f, 0.3f, 0.3f, 0.7f, 28.0f, 0.3f, 0.0f, 0.45f, 1.22f},   /* Harpe tordue */
     {ENGINE_SUB, 1, 3, 5.0f, -12.0f, 0.6f, 1.0f, 1.0f, 0.4f, 0.2f, 0.0f, 0.6f, 0.996f, 0.2f, 0.3f, 1.0f, 1.4f, 0.2f, 0.3f, 0.9f, 18.0f, 0.18f, 0.0f, 0.45f, 0.53f},   /* Orgue noyé */
+    /* VINTAGE: engine, w1, w2, det, oct2, mix2, ratio, idx, idec, isus, fb, bright, damp, atk, dec, sus, rel, fenv, fdec,
+     * chorus, wob, wob_rate, noise, bass, level */
+    {ENGINE_SUB, 0, 0, 18.0f, 12.0f, 0.35f, 1.0f, 1.0f, 0.4f, 0.2f, 0.0f, 0.6f, 0.996f, 0.22f, 0.3f, 1.0f, 1.3f, 0.3f, 0.5f, 1.0f, 7.0f, 0.5f, 0.0f, 0.45f, LV_STRINGS},   /* String machine */
+    {ENGINE_SUB, 0, 0, 8.0f, 0.0f, 0.5f, 1.0f, 1.0f, 0.4f, 0.2f, 0.0f, 0.6f, 0.996f, 0.06f, 0.4f, 0.8f, 0.35f, 1.6f, 0.25f, 0.3f, 4.0f, 0.3f, 0.0f, 0.45f, LV_BRASS},   /* Soft brass */
+    {ENGINE_FM, 0, 0, 6.0f, 0.0f, 0.5f, 1.0f, 1.8f, 0.5f, 0.05f, 0.1f, 0.6f, 0.996f, 0.002f, 1.0f, 0.3f, 0.6f, 0.4f, 0.3f, 0.6f, 2.0f, 0.3f, 0.0f, 0.45f, LV_SUITCASE},   /* Suitcase (e-piano) */
+    {ENGINE_SUB, 2, 0, 10.0f, 12.0f, 0.25f, 1.0f, 1.0f, 0.4f, 0.2f, 0.0f, 0.6f, 0.996f, 0.35f, 0.5f, 0.9f, 1.5f, 0.2f, 0.8f, 1.0f, 9.0f, 0.25f, 0.04f, 0.45f, LV_CHOIR},   /* Choir */
+    {ENGINE_SUB, 0, 0, 25.0f, -12.0f, 0.5f, 1.0f, 1.0f, 0.4f, 0.2f, 0.0f, 0.6f, 0.996f, 0.01f, 0.3f, 0.9f, 0.4f, 1.2f, 0.2f, 0.8f, 3.0f, 0.3f, 0.0f, 0.45f, LV_SAWS},   /* Saw stack */
+    {ENGINE_FM, 0, 0, 6.0f, 0.0f, 0.5f, 1.5f, 1.2f, 0.15f, 0.0f, 0.0f, 0.6f, 0.996f, 0.002f, 0.5f, 0.0f, 0.5f, 0.3f, 0.3f, 0.4f, 2.0f, 0.3f, 0.0f, 0.45f, LV_PAN},   /* Steel pan */
+    {ENGINE_FM, 0, 0, 6.0f, 0.0f, 0.5f, 4.0f, 0.8f, 0.2f, 0.0f, 0.0f, 0.6f, 0.996f, 0.001f, 0.8f, 0.0f, 0.8f, 0.3f, 0.3f, 0.5f, 3.0f, 0.3f, 0.0f, 0.45f, LV_MUSICBOX},   /* Music box */
+    {ENGINE_PLUCK, 0, 0, 6.0f, 0.0f, 0.5f, 1.0f, 1.0f, 0.4f, 0.2f, 0.0f, 1.0f, 0.99f, 0.001f, 0.3f, 1.0f, 0.12f, 0.3f, 0.3f, 0.3f, 2.0f, 0.3f, 0.0f, 0.45f, LV_CLAV},   /* Clavinet */
 };
 #define NRHYTHM 16
 static const char *const RHYTHM_NAME[NRHYTHM] = {"HELD", "2-STEP", "QUARTERS", "EIGHTHS", "SIXTEENTHS", "OFFBEAT", "PUMP", "TRESILLO", "TRANCE GATE", "GARAGE STAB", "SYNCOPATED", "SHUFFLE", "BOSSA", "STUTTER", "HALF-TIME", "FLOATING"};
