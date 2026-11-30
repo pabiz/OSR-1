@@ -62,6 +62,7 @@ static struct {
     uint8_t pstart;                      /* the start a table waiting to be sent asks for */
     uint8_t host;                        /* the host's Stop stopped the loop (its Continue starts it again) */
     uint8_t n_start, n_cont, n_stop;     /* the host's transport messages seen (ck's counts) */
+    uint32_t from_ms;                    /* SEQ_SYNC: when bar 1 began (the host's Start, its first clock) */
     const seq_ev_t *sent;                /* the table the engine has last been given (0: none) */
     uint8_t cur;                         /* the buffer it is */
 } sq;
@@ -292,8 +293,12 @@ static volatile struct {
     uint8_t trans;                                /* the leading port sent a transport message (else: it only ticks) */
     uint8_t src;                                  /* the leading port (PORT_*) */
     uint32_t beat_ms, beat_seq;                   /* the last beat's time, and a count of beats */
-    uint8_t n_start, n_cont, n_stop;              /* counts of the host's Starts (not those again on the bar),
-                                                  * Continues and Stops: the chord loop follows them */
+    uint8_t n_start, n_cont, n_stop;              /* counts of the host's Starts (not those again on the bar: at
+                                                  * the first clock after it, beat 1), Continues and Stops: the
+                                                  * chord loop follows them */
+    uint8_t start_pend, cont_pend;                /* a Start came: its first clock is beat 1; a Continue: the
+                                                  * chord loop waits for the host's next bar line */
+    uint32_t start_ms, cont_ms;                   /* when that clock came */
     int32_t beat_pos;
     uint32_t last_ms;
 } ck;
@@ -330,18 +335,20 @@ void app_tick(void)
             }
             ck.t[ck.n % CK_N] = now; ck.n++; ck.last_ms = now;
             ck.pos++;                                                /* counted even stopped: see Start */
+            if (ck.start_pend && ck.pos == 0) { ck.start_pend = 0; ck.start_ms = now; ck.n_start++; }
+            if (ck.cont_pend && ck.pos % 96 == 0) { ck.cont_pend = 0; ck.cont_ms = now; ck.n_cont++; }
             if ((ck.run || !ck.trans) && ck.pos % 24 == 0) { ck.beat_ms = now; ck.beat_pos = ck.pos; ck.beat_seq++; }
             break;
         case 0xFA: {    /* Start: the next clock is beat 1 - unless the clock runs on and that is the bar already, give
                          * or take two clocks (a hub or a looper sending Start again at each bar or loop: it must not
                          * move the beat a clock at a time, nor reset anything) */
             int32_t d = ((ck.pos + 1) % 96 + 96) % 96;
-            if (!(ck.n && now - ck.last_ms < CK_QUIET && (d <= 2 || d >= 94))) { ck.pos = -1; ck.n_start++; }
+            if (!(ck.n && now - ck.last_ms < CK_QUIET && (d <= 2 || d >= 94))) { ck.pos = -1; ck.start_pend = 1; }
             ck.trans = 1; ck.run = 1;
             break;
         }
-        case 0xFB: ck.trans = 1; ck.run = 1; ck.n_cont++; break;
-        case 0xFC: ck.trans = 1; ck.run = 0; ck.n_stop++; break;
+        case 0xFB: ck.trans = 1; ck.run = 1; ck.cont_pend = 1; break;
+        case 0xFC: ck.trans = 1; ck.run = 0; ck.n_stop++; ck.start_pend = 0; ck.cont_pend = 0; break;
         case 0xF2: ck.trans = 1; ck.pos = (int32_t)((pkt >> 16 & 0x7Fu) | (pkt >> 24 & 0x7Fu) << 7) * 6 - 1; break;
         default: break;
         }
@@ -650,7 +657,8 @@ static int sq_send(int start)
         }
     }
     sq.sent = t;
-    eng_seq(t, sq.st == SQ_REC ? 0 : sq_len(), start);
+    if (start == SEQ_SYNC) eng_seq_from(t, sq_len(), sq.from_ms);
+    else eng_seq(t, sq.st == SQ_REC ? 0 : sq_len(), start);
     return 1;
 }
 static void sq_refresh(void) { if (sq.st == SQ_REC || sq.st == SQ_PLAY) sq_send(SEQ_KEEP); }
@@ -727,7 +735,7 @@ static void sq_rec_close(void)
     dirty();
 }
 
-static void sq_play(int start)            /* SEQ_NEXT (PLAY), SEQ_SYNC (the host's Start: its next bar line) */
+static void sq_play(int start)            /* SEQ_NEXT (PLAY), SEQ_SYNC (the host's Start or Continue: from sq.from_ms) */
 {
     if (!set.seq_bars) { app_say("NO LOOP", "REC TO RECORD ONE"); return; }
     sq.st = SQ_PLAY;
@@ -750,8 +758,9 @@ static void sq_stop(void)
 }
 
 /* the host's transport (Start / Continue / Stop, from the port whose clock leads; a Start again on the bar is not one):
- * Start plays the loop from bar 1 on the host's bar, Stop stops it (and the sound), Continue plays again a loop its
- * Stop stopped, from the next bar */
+ * Start plays the loop from bar 1 at once (on the first clock after it: beat 1), Stop stops it (and the sound),
+ * Continue plays again a loop its Stop stopped, from the host's next bar line (both counted by its clocks, so even
+ * before its tempo is known) */
 static void sq_transport(void)
 {
     uint8_t a = ck.n_start, c = ck.n_cont, s = ck.n_stop;
@@ -765,10 +774,15 @@ static void sq_transport(void)
             sq.host = 1;
         }
     }
-    if (a != sq.n_start || c != sq.n_cont) {
-        int go = a != sq.n_start || sq.host;
-        sq.n_start = a; sq.n_cont = c;
-        if (go && set.seq_bars && (sq.st == SQ_IDLE || sq.st == SQ_PLAY)) sq_play(SEQ_SYNC);
+    if (a != sq.n_start) {
+        sq.n_start = a;
+        sq.from_ms = ck.start_ms;
+        if (set.seq_bars && (sq.st == SQ_IDLE || sq.st == SQ_PLAY)) sq_play(SEQ_SYNC);
+    }
+    if (c != sq.n_cont) {
+        sq.n_cont = c;
+        sq.from_ms = ck.cont_ms;
+        if (sq.host && set.seq_bars && sq.st == SQ_IDLE) sq_play(SEQ_SYNC);
     }
 }
 
