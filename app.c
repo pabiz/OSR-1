@@ -21,7 +21,7 @@
  *                   SAVE  step back: the creature in its bowl, the music heard from outside the room
  *                   ARP   the aquarium's light (held: feed it)
  *                   REC   the chord loop: arm (the first chord starts it), again: close the loop on the bar
- *                   PLAY  the loop: play / stop (its last chord plays on)   SEQ  overdub (held 1 s: clear it)
+ *                   PLAY  the loop: play / stop (held: its last chord plays on)   SEQ  overdub (held 1 s: clear)
  *   OCT- / OCT+ octave.   HOME + REC held 3 s: back to the first-start settings (a countdown).
  *   Settings save themselves a few seconds after the last change. */
 #include "fastmath.h"
@@ -57,6 +57,8 @@ static struct {
     int last_pos, last_ev;               /* the step the screen last saw, the event it shows */
     uint32_t seq_at;                     /* SEQ held since (0: not) */
     uint8_t seq_long;
+    uint32_t play_at;                    /* PLAY held since, while the loop plays (0: not) */
+    uint8_t play_long;
     const seq_ev_t *sent;                /* the table the engine has last been given (0: none) */
     uint8_t cur;                         /* the buffer it is */
 } sq;
@@ -603,6 +605,7 @@ void app_say(const char *a, const char *b)
 }
 
 static void dirty(void) { set_dirty = 1; dirty_at = plat_ms(); }
+static uint32_t quiet_at;                /* the output silent since (0: it sounds): the auto-save waits for it */
 /* ms since a time stamped now | 1 (0 means not set): the | 1 can put it 1 ms ahead, so not a wrap-around */
 static uint32_t since(uint32_t at) { uint32_t d = plat_ms() - at; return d > 0x80000000u ? 0u : d; }
 
@@ -725,14 +728,14 @@ static void sq_play(void)
     app_say("LOOP", "PLAY");
 }
 
-/* PLAY while the loop plays: the loop stops, its last chord plays on (with the rhythm, the drums, on the same steps):
- * the player takes over without a break */
+/* PLAY while the loop plays: the loop stops at its press, its last chord plays on (with the rhythm, the drums, on the
+ * same steps); a tap then stops the sound on release, held 0.5 s it stays: the player takes over without a break */
 static void sq_stop(void)
 {
     sq_off();
     sq.st = set.seq_bars ? SQ_IDLE : SQ_EMPTY;
     sq.dub = 0;
-    app_say("LOOP", "STOP: YOUR TURN");
+    app_say("LOOP", "STOP");
 }
 
 static void sq_button(int k)
@@ -749,7 +752,11 @@ static void sq_button(int k)
         break;
     case B_PLAY:
         if (sq.st == SQ_REC) sq_rec_close();
-        else if (sq.st == SQ_PLAY) sq_stop();
+        else if (sq.st == SQ_PLAY) {     /* the loop stops at once, its chord plays on: a tap stops it on release */
+            sq_stop();
+            sq.play_at = plat_ms() | 1u;
+            sq.play_long = 0;
+        }
         else if (sq.st == SQ_ARMED) { sq.st = set.seq_bars ? SQ_IDLE : SQ_EMPTY; app_say("REC", "CANCELLED"); }
         else sq_play();
         break;
@@ -780,6 +787,20 @@ static void sq_poll(uint32_t btn, uint32_t prev)
                 else app_say("LOOP", set.seq_bars ? "PLAY TO START" : "REC TO RECORD ONE");
             }
             sq.seq_at = 0;
+        }
+    }
+    if (sq.play_at) {
+        if ((btn >> B_PLAY) & 1u) {
+            if (!sq.play_long && since(sq.play_at) > 500u) {      /* held: the last chord stays */
+                sq.play_long = 1;
+                app_say("LOOP", "STOP: YOUR TURN");
+            }
+        } else {
+            if (!sq.play_long) {                                   /* a tap: everything stops */
+                if (active) stop();
+                app_say("LOOP", "STOP");
+            }
+            sq.play_at = 0;
         }
     }
     if (sq.pend && (sq.st == SQ_REC || sq.st == SQ_PLAY)) sq_send(SEQ_KEEP);
@@ -1005,8 +1026,12 @@ static void input(void)
             encoder((int)k, e);
     ui.keys = keys;
     ui.btn = btn;
-    /* auto-save: 4 s after the last change, and never while a chord plays (a flash write stops the sound) */
-    if (set_dirty && !active && sq.st != SQ_PLAY && sq.st != SQ_REC && plat_ms() - dirty_at > 4000u) {
+    /* auto-save: 4 s after the last change, and only in silence: a flash write stops the sound at once (the audio
+     * buffer zeroed), so not while a chord plays, nor while its release, the delay or the reverb still ring (a click) */
+    if (active || eng_level() > 0.002f) quiet_at = 0;
+    else if (!quiet_at) quiet_at = plat_ms() | 1u;
+    if (set_dirty && !active && quiet_at && since(quiet_at) > 300u && sq.st != SQ_PLAY && sq.st != SQ_REC &&
+        plat_ms() - dirty_at > 4000u) {
         if (plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0) set_dirty = 0;
         else dirty_at = plat_ms();
     }
@@ -1904,7 +1929,7 @@ static void draw_bottom_text(void)       /* in the second canvas: y 0 = screen r
     uint32_t now = plat_ms();
     int32_t y0 = 189 - 120, tw = text_w(&FONT_T, PAGE_NAME[set.page]) + 10;
     uint16_t pc = page_col();
-    char t[32];
+    char t[48];
     cv_rect(6, y0 + 1, tw, 13, pc);
     cv_text(11, y0 + 1, &FONT_T, PAGE_NAME[set.page], RGB(0, 0, 0));
     t[0] = 0;
@@ -1915,6 +1940,10 @@ static void draw_bottom_text(void)       /* in the second canvas: y 0 = screen r
         text_cat(t, sq.st == SQ_REC ? "REC  BAR " : sq.dub ? "OVERDUB  " : "LOOP  ");
         int_text(bar, n); text_cat(t, n);
         if (sq.st == SQ_PLAY) { text_cat(t, "/"); int_text(set.seq_bars, n); text_cat(t, n); }
+    } else if (set.page == PG_GROOVE) {     /* the sound's load: % of its time, and the dropouts since power-on */
+        char n[12];
+        text_cat(t, "CPU "); int_text((int)plat_cpu_pct(), n); text_cat(t, n);
+        text_cat(t, "%  DROPOUTS "); int_text((int)plat_xruns(), n); text_cat(t, n);
     } else {
         text_cat(t, set.rhythm ? RHYTHM_NAME[set.rhythm] : "RHYTHM OFF");
         if (set.drums) text_cat(t, " + DRUMS");
@@ -2003,6 +2032,7 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "seqpos")) *got = eng_seq_pos(0);
     else if (!strcmp(what, "seqevents")) { int i, n = 0; for (i = 0; i < SEQ_MAX; i++) n += set.seq[i] != 0; *got = n; }
     else if (!strcmp(what, "dpat")) *got = set.dpat;
+    else if (!strcmp(what, "dirty")) *got = set_dirty;
     else if (!strcmp(what, "syncbar")) *got = (int)(((ck.pos % 96) + 96) % 96);   /* clocks into the bar */
     else if (!strcmp(what, "side")) *got = set.side;
     else if (!strcmp(what, "page")) *got = set.page;
