@@ -59,6 +59,9 @@ static struct {
     uint8_t seq_long;
     uint32_t play_at;                    /* PLAY held since, while the loop plays (0: not) */
     uint8_t play_long;
+    uint8_t pstart;                      /* the start a table waiting to be sent asks for */
+    uint8_t host;                        /* the host's Stop stopped the loop (its Continue starts it again) */
+    uint8_t n_start, n_cont, n_stop;     /* the host's transport messages seen (ck's counts) */
     const seq_ev_t *sent;                /* the table the engine has last been given (0: none) */
     uint8_t cur;                         /* the buffer it is */
 } sq;
@@ -275,7 +278,8 @@ static void send_rhythm(void)
 /* Ableton (or any host, or a clock box on the TRS jack) sending MIDI clock to Blop: its tempo replaces BPM, and its
  * beats place the rhythm's steps. The 1 kHz tick reads the MIDI in (each clock's time to the ms); the main loop takes
  * the tempo and the beats from it. Start (FA) puts the next clock on beat 1, Continue (FB) and Song Position (F2)
- * where the host is, Stop (FC) lets Blop run on alone at the last tempo, as when the clock goes quiet.
+ * where the host is, Stop (FC) lets Blop run on alone at the last tempo, as when the clock goes quiet. The chord loop
+ * follows the transport too (sq_transport).
  * One port leads at a time: the first whose clock comes, until it has been quiet 300 ms (two clocks at once would
  * count double). A clock with no transport at all (a clock box that only ticks) places the beats too, beat 1 on its
  * first clock, until a Start comes. */
@@ -288,6 +292,8 @@ static volatile struct {
     uint8_t trans;                                /* the leading port sent a transport message (else: it only ticks) */
     uint8_t src;                                  /* the leading port (PORT_*) */
     uint32_t beat_ms, beat_seq;                   /* the last beat's time, and a count of beats */
+    uint8_t n_start, n_cont, n_stop;              /* counts of the host's Starts (not those again on the bar),
+                                                  * Continues and Stops: the chord loop follows them */
     int32_t beat_pos;
     uint32_t last_ms;
 } ck;
@@ -330,12 +336,12 @@ void app_tick(void)
                          * or take two clocks (a hub or a looper sending Start again at each bar or loop: it must not
                          * move the beat a clock at a time, nor reset anything) */
             int32_t d = ((ck.pos + 1) % 96 + 96) % 96;
-            if (!(ck.n && now - ck.last_ms < CK_QUIET && (d <= 2 || d >= 94))) ck.pos = -1;
+            if (!(ck.n && now - ck.last_ms < CK_QUIET && (d <= 2 || d >= 94))) { ck.pos = -1; ck.n_start++; }
             ck.trans = 1; ck.run = 1;
             break;
         }
-        case 0xFB: ck.trans = 1; ck.run = 1; break;
-        case 0xFC: ck.trans = 1; ck.run = 0; break;
+        case 0xFB: ck.trans = 1; ck.run = 1; ck.n_cont++; break;
+        case 0xFC: ck.trans = 1; ck.run = 0; ck.n_stop++; break;
         case 0xF2: ck.trans = 1; ck.pos = (int32_t)((pkt >> 16 & 0x7Fu) | (pkt >> 24 & 0x7Fu) << 7) * 6 - 1; break;
         default: break;
         }
@@ -627,8 +633,10 @@ static int sq_send(int start)
     seq_ev_t *t;
     float notes[4], bass;
     int i;
-    if (sq.sent && eng_seq_tab() != sq.sent) { sq.pend = 1; return 0; }
+    if (sq.sent && eng_seq_tab() != sq.sent) { sq.pend = 1; if (start != SEQ_KEEP) sq.pstart = (uint8_t)start; return 0; }
     sq.pend = 0;
+    if (start == SEQ_KEEP) start = sq.pstart;
+    sq.pstart = SEQ_KEEP;
     sq.cur ^= 1u;
     t = sq_buf[sq.cur];
     for (i = 0; i < SEQ_MAX; i++) {
@@ -650,6 +658,7 @@ static void sq_off(void)
 {
     sq.sent = 0;
     sq.pend = 0;
+    sq.pstart = SEQ_KEEP;
     eng_seq(0, 0, SEQ_KEEP);
 }
 
@@ -718,14 +727,15 @@ static void sq_rec_close(void)
     dirty();
 }
 
-static void sq_play(void)
+static void sq_play(int start)            /* SEQ_NEXT (PLAY), SEQ_SYNC (the host's Start: its next bar line) */
 {
     if (!set.seq_bars) { app_say("NO LOOP", "REC TO RECORD ONE"); return; }
     sq.st = SQ_PLAY;
     sq.dub = 0;
+    sq.host = 0;
     sq.last_pos = -1; sq.last_ev = -1;
-    sq_send(SEQ_NEXT);
-    app_say("LOOP", "PLAY");
+    sq_send(start);
+    app_say("LOOP", start == SEQ_SYNC ? "PLAY WITH MIDI" : "PLAY");
 }
 
 /* PLAY while the loop plays: the loop stops at its press, its last chord plays on (with the rhythm, the drums, on the
@@ -735,7 +745,31 @@ static void sq_stop(void)
     sq_off();
     sq.st = set.seq_bars ? SQ_IDLE : SQ_EMPTY;
     sq.dub = 0;
+    sq.host = 0;
     app_say("LOOP", "STOP");
+}
+
+/* the host's transport (Start / Continue / Stop, from the port whose clock leads; a Start again on the bar is not one):
+ * Start plays the loop from bar 1 on the host's bar, Stop stops it (and the sound), Continue plays again a loop its
+ * Stop stopped, from the next bar */
+static void sq_transport(void)
+{
+    uint8_t a = ck.n_start, c = ck.n_cont, s = ck.n_stop;
+    if (s != sq.n_stop) {
+        sq.n_stop = s;
+        if (sq.st == SQ_REC) sq_rec_close();
+        if (sq.st == SQ_PLAY) {
+            sq_stop();
+            sq.play_at = 0;
+            if (active) stop();
+            sq.host = 1;
+        }
+    }
+    if (a != sq.n_start || c != sq.n_cont) {
+        int go = a != sq.n_start || sq.host;
+        sq.n_start = a; sq.n_cont = c;
+        if (go && set.seq_bars && (sq.st == SQ_IDLE || sq.st == SQ_PLAY)) sq_play(SEQ_SYNC);
+    }
 }
 
 static void sq_button(int k)
@@ -758,7 +792,7 @@ static void sq_button(int k)
             sq.play_long = 0;
         }
         else if (sq.st == SQ_ARMED) { sq.st = set.seq_bars ? SQ_IDLE : SQ_EMPTY; app_say("REC", "CANCELLED"); }
-        else sq_play();
+        else sq_play(SEQ_NEXT);
         break;
     case B_SEQ: sq.seq_at = plat_ms() | 1u; sq.seq_long = 0; break;     /* acts on release (held: clear) */
     default: break;
@@ -803,6 +837,7 @@ static void sq_poll(uint32_t btn, uint32_t prev)
             sq.play_at = 0;
         }
     }
+    sq_transport();
     if (sq.pend && (sq.st == SQ_REC || sq.st == SQ_PLAY)) sq_send(SEQ_KEEP);
     if (sq.st == SQ_REC && eng_seq_len() == SEQ_MAX) {          /* 8 bars: it closed itself */
         set.seq_bars = SEQ_MAX / 16;
