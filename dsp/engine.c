@@ -105,7 +105,8 @@ static struct {
     uint8_t clocked;                    /* an outside MIDI clock leads: the steps keep counting even with nothing playing */
     /* the chord sequencer */
     const seq_ev_t *sq_tab;             /* NULL: off */
-    int sq_len, sq_bar;                 /* the loop (steps, 0 open), the bar playing (-1: waiting for the next) */
+    int sq_len, sq_bar;                 /* the loop (steps, 0 open), the bar playing (-1: waiting for the next,
+                                         * -2: for the outside clock's next bar line) */
     volatile const seq_ev_t *sq_took;
     volatile int sq_pos, sq_len_seen;
     volatile uint32_t sq_pos_ms;
@@ -443,7 +444,7 @@ static void seq_event(int i)
 /* the loop's next bar (the steps went round): back to bar 1 at its end; an open loop closes itself at 8 bars */
 static void seq_bar_next(void)
 {
-    if (!E.sq_tab) return;
+    if (!E.sq_tab || E.sq_bar < -1) return;
     E.sq_bar++;
     if (E.sq_len > 0) { if (E.sq_bar * 16 >= E.sq_len) E.sq_bar = 0; }
     else if (E.sq_bar * 16 >= SEQ_MAX) { E.sq_len = SEQ_MAX; E.sq_len_seen = SEQ_MAX; E.sq_bar = 0; }
@@ -594,6 +595,7 @@ static void run_commands(void)
             if (!E.sq_tab) { E.sq_pos = -1; E.sq_len = 0; }
             else if (c->u.q.start == SEQ_NOW) { E.sq_bar = 0; E.sq_pos = -1; }
             else if (c->u.q.start == SEQ_NEXT) { E.sq_bar = E.running || E.clocked ? -1 : 0; E.sq_pos = -1; }
+            else if (c->u.q.start == SEQ_SYNC) { E.sq_bar = -2; E.sq_pos = -1; }
             if (E.sq_len > 0 && E.sq_bar * 16 >= E.sq_len) {    /* closed shorter than where it is: back to bar 1, */
                 int k = ((E.step + 15) & 15) + 1;               /* where it plays the last event it went past */
                 E.sq_bar = 0;
@@ -618,8 +620,16 @@ static void run_commands(void)
             a = (float)(plat_ms() - c->u.y.at_ms) * (SR / 1000.0f);
             len = step_len(st);
             if (a < 0.0f || a >= len) break;            /* (too late to place) */
-            if (E.clocked && E.running && E.step == st) E.step_left = -a;   /* not played yet: now */
-            else { step_moved(E.step, (st + 1) & 15); E.step = (st + 1) & 15; E.step_left = len - a; }
+            if (E.clocked && E.running && E.step == st) {   /* not played yet: now */
+                E.step_left = -a;
+                if (st == 0 && E.sq_tab && E.sq_bar == -2) E.sq_bar = 0;       /* the loop's bar 1, on its step */
+            } else {
+                step_moved(E.step, (st + 1) & 15); E.step = (st + 1) & 15; E.step_left = len - a;
+                if (st == 0 && E.sq_tab && E.sq_bar == -2) {    /* the loop's bar 1: its first step began a moment ago */
+                    E.sq_bar = 0;
+                    if (E.running) seq_event(0);
+                }
+            }
             E.clocked = 1;
             break;
         }
