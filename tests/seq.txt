@@ -49,11 +49,21 @@ wait 2034
 expect chord 9
 wait 2034
 expect chord 0
-# PLAY: stop (the chord with it); PLAY again: from bar 1
+# PLAY: the loop stops, its last chord plays on (no break: the player takes over); the same key stops it
 tap PLAY
 wait 60
 expect seqstate 1
+expect active 1
+expect chord 0
+wait 1000
+expect active 1
+expect chord 0
+key 0 down
+wait 20
+key 0 up
+wait 30
 expect active 0
+# PLAY again: from bar 1
 tap PLAY
 wait 300
 expect seqstate 4
@@ -78,8 +88,17 @@ wait 20
 key 14 up
 wait 30
 expect seqevents 5
-# stopped, the loop is saved; a reboot keeps it
+# stopped, its last chord plays on; stopped too, the loop is saved; a reboot keeps it
 tap PLAY
+wait 60
+expect seqstate 1
+expect active 1
+expect chord 14
+key 14 down
+wait 20
+key 14 up
+wait 30
+expect active 0
 wait 5000
 reboot
 wait 3600
