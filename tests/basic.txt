@@ -168,7 +168,7 @@ expect page 5
 tap HOME
 wait 30
 expect page 0
-# the bottom row: bowl, food, light, clean screen, pirouette
+# the bottom row: bowl, food (ARP held), light (ARP tapped); REC arms the chord loop, REC again cancels
 tap SAVE
 wait 900
 expect bowl 1
@@ -176,8 +176,11 @@ shot bowl.png
 tap SAVE
 wait 600
 expect bowl 0
-tap REC
+press ARP
 wait 700
+release ARP
+wait 30
+expect dark 0
 shot food.png
 wait 2500
 shot food2.png
@@ -187,16 +190,13 @@ expect dark 1
 shot dark.png
 tap ARP
 wait 30
-tap PLAY
-wait 600
-expect clean 1
-shot clean.png
-tap PLAY
+expect dark 0
+tap REC
 wait 30
-expect clean 0
-tap SEQ
-wait 300
-shot pirouette.png
+expect seqstate 2
+tap REC
+wait 30
+expect seqstate 0
 # HOME held: the help screen
 press HOME
 wait 900
@@ -270,5 +270,3496 @@ midi FA
 clock 120 20
 expect syncbpm 125
 clock 200 20
+wait 600
+expect syncbpm 0
+expect syncsrc -1
+# MIDI clock on the TRS jack (a clock box that only ticks, no Start): its tempo leads, its beats place the steps
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+expect syncbpm 125
+expect syncsrc 2
+expect syncplaced 1
+# a second clock on USB meanwhile: ignored (no double count), the jack keeps the lead
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+midi TRS F8 00 00
+midi USB F8 00 00
+wait 16
+expect syncbpm 125
+expect syncsrc 2
+# Stop from the box: the beats free again, its tempo kept while it ticks
+midi TRS FC 00 00
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+expect syncbpm 125
+expect syncplaced 0
+# the box quiet: BPM leads again; then USB may take the lead
+wait 600
+expect syncbpm 0
+expect syncsrc -1
+clock 120 20
+expect syncbpm 125
+expect syncsrc 0
+wait 600
+expect syncbpm 0
+# a jittery clock on the jack (each clock 1 or 2 ms off, as a real box over a 1 kHz tick): the tempo holds still
+# (each change moves the delay and the steps), and a real change is followed
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+expect syncbpm 125
+wait 18
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 20
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 15
+midi TRS F8 00 00
+wait 21
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 19
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 16
+midi TRS F8 00 00
+expect syncbpm 125
+expect syncchanges <3
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 17
+midi TRS F8 00 00
+wait 17
+expect syncbpm >128
+expect syncbpm <131
+wait 600
+expect syncbpm 0
+# a hub re-sending Start at every bar, one clock after the bar's first clock (and once Stop then Start): the
+# count goes on, the bar stays where it was
+midi TRS FA 00 00
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS FA 00 00
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS FA 00 00
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS FA 00 00
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS FC 00 00
+midi TRS FA 00 00
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS FA 00 00
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS FA 00 00
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS FA 00 00
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+expect syncbpm 125
+expect syncbar 95
+expect syncplaced 1
+expect syncchanges 0
+# a real restart elsewhere in the bar: beat 1 on the next clock
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS F8 00 00
+wait 18
+midi TRS FA 00 00
+midi TRS F8 00 00
+wait 18
+expect syncbar 0
 wait 600
 expect syncbpm 0
