@@ -21,7 +21,7 @@
  *                   SAVE  step back: the creature in its bowl, the music heard from outside the room
  *                   ARP   the aquarium's light (held: feed it)
  *                   REC   the chord loop: arm (the first chord starts it), again: close the loop on the bar
- *                   PLAY  the loop: play / stop      SEQ  overdub on / off while it plays (held 1 s: clear it)
+ *                   PLAY  the loop: play / stop (its last chord plays on)   SEQ  overdub (held 1 s: clear it)
  *   OCT- / OCT+ octave.   HOME + REC held 3 s: back to the first-start settings (a countdown).
  *   Settings save themselves a few seconds after the last change. */
 #include "fastmath.h"
@@ -725,13 +725,14 @@ static void sq_play(void)
     app_say("LOOP", "PLAY");
 }
 
+/* PLAY while the loop plays: the loop stops, its last chord plays on (with the rhythm, the drums, on the same steps):
+ * the player takes over without a break */
 static void sq_stop(void)
 {
     sq_off();
     sq.st = set.seq_bars ? SQ_IDLE : SQ_EMPTY;
     sq.dub = 0;
-    if (active) stop();
-    app_say("LOOP", "STOP");
+    app_say("LOOP", "STOP: YOUR TURN");
 }
 
 static void sq_button(int k)
