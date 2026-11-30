@@ -75,7 +75,8 @@ void eng_panic(void);
 #define SEQ_MAX 128
 enum { SEQ_NONE, SEQ_CHORD, SEQ_STOP };
 typedef struct { uint8_t type; float notes[4], bass, glide; } seq_ev_t;
-enum { SEQ_KEEP, SEQ_NOW, SEQ_NEXT };   /* the loop's bar 1: as it is, the bar playing now, the next bar */
+enum { SEQ_KEEP, SEQ_NOW, SEQ_NEXT, SEQ_SYNC };   /* the loop's bar 1: as it is, the bar playing now, the next bar,
+                                                  * the outside clock's next bar line (a host's Start) */
 /* tab: SEQ_MAX events the render reads until another table comes (NULL: the sequencer off); len: the loop in steps (a
  * multiple of 16; 0 = still open: recording, it closes itself at SEQ_MAX). The table must not change while the render
  * reads it: write another and send that (eng_seq_tab says which one the render took) */
