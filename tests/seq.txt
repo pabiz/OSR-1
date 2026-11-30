@@ -133,6 +133,47 @@ wait 3600
 expect seqstate 1
 expect seqbars 4
 expect seqevents 5
+# the host's transport (a MIDI hub): Start plays the loop from bar 1 on its bar line, Stop stops it, Continue plays it
+# again from the next bar line, a Start again on the bar changes nothing. 21 ms a clock: 2016 ms a bar
+clock 120 21
+expect seqstate 1
+expect active 0
+midi FA
+clock 10 21
+expect seqstate 4
+expect active 1
+expect chord 0
+clock 96 21
+expect chord 4
+midi FC
+wait 30
+expect seqstate 1
+expect active 0
+clock 5 21
+midi FB
+clock 70 21
+expect seqstate 4
+expect active 0
+clock 20 21
+expect active 1
+expect chord 0
+clock 87 21
+midi FA
+clock 10 21
+expect seqstate 4
+expect chord 4
+# a new Start in the middle of the bar: bar 1 again, at once
+clock 40 21
+expect chord 4
+midi FA
+clock 10 21
+expect seqstate 4
+expect chord 0
+midi FC
+wait 30
+expect seqstate 1
+expect active 0
+wait 400
 # SEQ held 1 s: cleared
 press SEQ
 wait 1200
